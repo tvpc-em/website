@@ -109,17 +109,6 @@
         <li><a href="contact.html" class="drawer-link" data-drawer-close>Contact</a></li>
       </ul>
     </nav>
-
-    <div class="drawer-footer">
-      <button
-        type="button"
-        class="btn btn-primary btn-full"
-        data-open-visit-modal="visit"
-        data-drawer-close
-      >
-        Plan A Visit
-      </button>
-    </div>
   </aside>
 
   <main id="main-content">
@@ -136,20 +125,6 @@
           <span>Find Your People.</span>
           <span>Live With Purpose.</span>
         </h1>
-
-        <div class="hero-actions">
-          <button
-            type="button"
-            class="btn btn-primary btn-lg"
-            data-open-visit-modal="visit"
-          >
-            Plan A Visit
-          </button>
-          <a href="media.html" class="btn btn-outline-white btn-lg">
-            Watch Online
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
       </div>
     </section>
   </main>
@@ -186,136 +161,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- =========================================================
-       PLAN A VISIT / CONTACT MODAL POPUP
-       ========================================================= -->
-  <div
-    class="modal"
-    id="visit-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="visit-modal-title"
-    hidden
-  >
-    <div class="modal-backdrop" data-modal-close></div>
-    <div class="modal-dialog">
-      <button
-        type="button"
-        class="icon-close modal-close"
-        aria-label="Close modal"
-        data-modal-close
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-
-      <div class="modal-header">
-        <span class="section-eyebrow">Tri-Valley Presbyterian Church English Ministry</span>
-        <h2 class="modal-title" id="visit-modal-title">Plan A Visit</h2>
-        <p class="modal-subtitle" id="visit-modal-subtitle">
-          Let us know you're coming and we'll be glad to welcome you.
-        </p>
-
-        <div class="modal-tabs" role="tablist" aria-label="Choose form type">
-          <button
-            type="button"
-            class="modal-tab is-active"
-            role="tab"
-            aria-selected="true"
-            id="tab-visit"
-            data-modal-tab="visit"
-          >
-            Plan A Visit
-          </button>
-          <button
-            type="button"
-            class="modal-tab"
-            role="tab"
-            aria-selected="false"
-            id="tab-contact"
-            data-modal-tab="contact"
-          >
-            Contact Us
-          </button>
-        </div>
-      </div>
-
-      <form class="modal-form" id="visit-form" novalidate>
-        <div class="form-row">
-          <div class="form-field">
-            <label for="visit-name">Full Name <span aria-hidden="true">*</span></label>
-            <input type="text" id="visit-name" name="name" placeholder="Your name" required autocomplete="name" />
-          </div>
-          <div class="form-field">
-            <label for="visit-email">Email Address <span aria-hidden="true">*</span></label>
-            <input type="email" id="visit-email" name="email" placeholder="you@example.com" required autocomplete="email" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-field">
-            <label for="visit-guests">Party Size</label>
-            <select id="visit-guests" name="guests">
-              <option value="Just me (1)">Just me (1)</option>
-              <option value="2 people">2 people</option>
-              <option value="3–4 people">3–4 people</option>
-              <option value="5+ people">5+ people</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="visit-notes">Notes (Optional)</label>
-            <input type="text" id="visit-notes" name="notes" placeholder="Any questions?" />
-          </div>
-        </div>
-
-        <p class="form-error" id="visit-error" role="alert" hidden></p>
-
-        <button type="submit" class="btn btn-primary btn-full">
-          Confirm My Visit
-        </button>
-      </form>
-
-      <form class="modal-form" id="contact-form" novalidate hidden>
-        <div class="form-row">
-          <div class="form-field">
-            <label for="contact-name">Full Name <span aria-hidden="true">*</span></label>
-            <input type="text" id="contact-name" name="name" placeholder="Your name" required autocomplete="name" />
-          </div>
-          <div class="form-field">
-            <label for="contact-email">Email Address <span aria-hidden="true">*</span></label>
-            <input type="email" id="contact-email" name="email" placeholder="you@example.com" required autocomplete="email" />
-          </div>
-        </div>
-
-        <div class="form-field">
-          <label for="contact-message">Message <span aria-hidden="true">*</span></label>
-          <textarea id="contact-message" name="message" rows="3" placeholder="How can we help?" required></textarea>
-        </div>
-
-        <p class="form-error" id="contact-error" role="alert" hidden></p>
-
-        <button type="submit" class="btn btn-primary btn-full">
-          Send Message
-        </button>
-      </form>
-
-      <div class="modal-success" id="visit-success" hidden>
-        <div class="success-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-        <h3 class="success-title" id="success-title">Thank You!</h3>
-        <p class="success-text" id="success-text"></p>
-        <button type="button" class="btn btn-primary" data-modal-close>
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
 
   <script src="script.js"></script>
 </body>
