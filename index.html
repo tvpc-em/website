@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tri-Valley Presbyterian Church English Ministry — Home</title>
+  <meta
+    name="description"
+    content="Tri-Valley Presbyterian Church English Ministry — Welcome Home."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans (700/800) & Inter (400/500/600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- =========================================================
+       HEADER & NAVIGATION
+       Transparent over Hero; transitions to solid white on scroll
+       ========================================================= -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Tri-Valley Presbyterian Church English Ministry Home">
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/tvpc-icon.png" alt="" class="brand-icon" width="40" height="40" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-title">Tri-Valley Presbyterian Church</span>
+          <span class="brand-sub">English Ministry</span>
+        </span>
+      </a>
+
+      <!-- Desktop Horizontal Navigation -->
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link is-active" aria-current="page">Home</a></li>
+          <li><a href="about.html" class="nav-link">About Us</a></li>
+          <li><a href="next-steps.html" class="nav-link">Next Steps</a></li>
+          <li><a href="programs.html" class="nav-link">Programs</a></li>
+          <li><a href="media.html" class="nav-link">Media</a></li>
+          <li><a href="events.html" class="nav-link">Events</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Mobile Hamburger Trigger -->
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside
+    class="mobile-drawer"
+    id="mobile-drawer"
+    aria-label="Mobile Navigation"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <a href="index.html" class="brand brand--dark" data-drawer-close>
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/tvpc-icon.png" alt="" class="brand-icon" width="40" height="40" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-title">Tri-Valley Presbyterian Church</span>
+          <span class="brand-sub">English Ministry</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="icon-close"
+        id="drawer-close"
+        aria-label="Close navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="drawer-nav" aria-label="Mobile Menu Links">
+      <ul class="drawer-list">
+        <li><a href="index.html" class="drawer-link" aria-current="page" data-drawer-close>Home</a></li>
+        <li><a href="about.html" class="drawer-link" data-drawer-close>About Us</a></li>
+        <li><a href="next-steps.html" class="drawer-link" data-drawer-close>Next Steps</a></li>
+        <li><a href="programs.html" class="drawer-link" data-drawer-close>Programs</a></li>
+        <li><a href="media.html" class="drawer-link" data-drawer-close>Media</a></li>
+        <li><a href="events.html" class="drawer-link" data-drawer-close>Events</a></li>
+        <li><a href="contact.html" class="drawer-link" data-drawer-close>Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="drawer-footer">
+      <button
+        type="button"
+        class="btn btn-primary btn-full"
+        data-open-visit-modal="visit"
+        data-drawer-close
+      >
+        Plan A Visit
+      </button>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- =========================================================
+         HERO SECTION (100vh full-bleed)
+         ========================================================= -->
+    <section class="hero" id="home" aria-label="Welcome">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <h1 class="hero-title">
+          <span>Welcome Home.</span>
+          <span>Find Your People.</span>
+          <span>Live With Purpose.</span>
+        </h1>
+
+        <div class="hero-actions">
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            data-open-visit-modal="visit"
+          >
+            Plan A Visit
+          </button>
+          <a href="media.html" class="btn btn-outline-white btn-lg">
+            Watch Online
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer site-footer--minimal">
+    <div class="container">
+      <div class="footer-minimal-inner">
+        <a href="index.html" class="brand brand--footer">
+          <span class="brand-badge" aria-hidden="true">
+            <img src="assets/tvpc-icon.png" alt="" class="brand-icon" width="40" height="40" />
+          </span>
+          <span class="brand-name">
+            <span class="brand-title">Tri-Valley Presbyterian Church</span>
+            <span class="brand-sub">English Ministry</span>
+          </span>
+        </a>
+
+        <nav class="footer-minimal-nav" aria-label="Footer Navigation">
+          <a href="index.html">Home</a>
+          <a href="about.html">About Us</a>
+          <a href="next-steps.html">Next Steps</a>
+          <a href="programs.html">Programs</a>
+          <a href="media.html">Media</a>
+          <a href="events.html">Events</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+
+        <p class="footer-minimal-copy">
+          &copy; <span id="current-year">2026</span> Tri-Valley Presbyterian Church English Ministry. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       PLAN A VISIT / CONTACT MODAL POPUP
+       ========================================================= -->
+  <div
+    class="modal"
+    id="visit-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="visit-modal-title"
+    hidden
+  >
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-dialog">
+      <button
+        type="button"
+        class="icon-close modal-close"
+        aria-label="Close modal"
+        data-modal-close
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="modal-header">
+        <span class="section-eyebrow">Tri-Valley Presbyterian Church English Ministry</span>
+        <h2 class="modal-title" id="visit-modal-title">Plan A Visit</h2>
+        <p class="modal-subtitle" id="visit-modal-subtitle">
+          Let us know you're coming and we'll be glad to welcome you.
+        </p>
+
+        <div class="modal-tabs" role="tablist" aria-label="Choose form type">
+          <button
+            type="button"
+            class="modal-tab is-active"
+            role="tab"
+            aria-selected="true"
+            id="tab-visit"
+            data-modal-tab="visit"
+          >
+            Plan A Visit
+          </button>
+          <button
+            type="button"
+            class="modal-tab"
+            role="tab"
+            aria-selected="false"
+            id="tab-contact"
+            data-modal-tab="contact"
+          >
+            Contact Us
+          </button>
+        </div>
+      </div>
+
+      <form class="modal-form" id="visit-form" novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="visit-name">Full Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="visit-name" name="name" placeholder="Your name" required autocomplete="name" />
+          </div>
+          <div class="form-field">
+            <label for="visit-email">Email Address <span aria-hidden="true">*</span></label>
+            <input type="email" id="visit-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="visit-guests">Party Size</label>
+            <select id="visit-guests" name="guests">
+              <option value="Just me (1)">Just me (1)</option>
+              <option value="2 people">2 people</option>
+              <option value="3–4 people">3–4 people</option>
+              <option value="5+ people">5+ people</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="visit-notes">Notes (Optional)</label>
+            <input type="text" id="visit-notes" name="notes" placeholder="Any questions?" />
+          </div>
+        </div>
+
+        <p class="form-error" id="visit-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          Confirm My Visit
+        </button>
+      </form>
+
+      <form class="modal-form" id="contact-form" novalidate hidden>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="contact-name">Full Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="contact-name" name="name" placeholder="Your name" required autocomplete="name" />
+          </div>
+          <div class="form-field">
+            <label for="contact-email">Email Address <span aria-hidden="true">*</span></label>
+            <input type="email" id="contact-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="contact-message">Message <span aria-hidden="true">*</span></label>
+          <textarea id="contact-message" name="message" rows="3" placeholder="How can we help?" required></textarea>
+        </div>
+
+        <p class="form-error" id="contact-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          Send Message
+        </button>
+      </form>
+
+      <div class="modal-success" id="visit-success" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <h3 class="success-title" id="success-title">Thank You!</h3>
+        <p class="success-text" id="success-text"></p>
+        <button type="button" class="btn btn-primary" data-modal-close>
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
