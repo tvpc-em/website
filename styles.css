@@ -600,10 +600,9 @@ button {
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=2000&q=85");
+  background-image: url("assets/hero-church.jpg");
   background-size: cover;
-  background-position: center 40%;
-  transform: scale(1.02);
+  background-position: center center;
 }
 
 .hero-overlay {
