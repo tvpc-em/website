@@ -2044,6 +2044,117 @@ body.subpage {
   color: var(--text-charcoal);
 }
 
+/* Join Us — Frequently Asked Questions */
+.faq-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.faq-card {
+  padding: 26px 28px;
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-med), box-shadow var(--transition-med);
+}
+
+.faq-card:hover {
+  border-color: rgba(26, 75, 161, 0.28);
+  box-shadow: var(--shadow-md);
+}
+
+.faq-question {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 10px;
+}
+
+.faq-answer {
+  font-size: 0.9625rem;
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+/* Join Us — Get Connected */
+.connect-card {
+  margin-top: 24px;
+  padding: 36px 38px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.connect-lead {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-bottom: 24px;
+}
+
+.connect-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 28px;
+}
+
+.connect-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.connect-label {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.connect-value {
+  font-size: 0.9625rem;
+  line-height: 1.55;
+  color: var(--text-charcoal);
+}
+
+.connect-value a {
+  color: var(--primary);
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.connect-value a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.connect-placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.connect-affiliation {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.925rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
 /* Our Ministries Page */
 .ministries-grid {
   display: grid;
@@ -2102,6 +2213,116 @@ body.subpage {
 .ministry-body p {
   font-size: 0.975rem;
   line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+/* Life Together Schedule Table */
+.schedule-table-wrap {
+  margin-top: 28px;
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.schedule-table thead {
+  background: var(--primary-tint);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.schedule-table th {
+  padding: 16px 24px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.schedule-table td {
+  padding: 16px 24px;
+  font-size: 0.975rem;
+  line-height: 1.6;
+  color: var(--text-charcoal);
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+.schedule-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.schedule-table tbody tr:hover {
+  background: rgba(248, 250, 252, 0.85);
+}
+
+.schedule-when {
+  width: 38%;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+/* Becoming a Member */
+.membership-card {
+  padding: 40px 42px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.membership-lead {
+  font-size: 1.075rem;
+  line-height: 1.75;
+  color: var(--text-heading);
+  font-weight: 500;
+  margin-bottom: 22px;
+}
+
+.membership-sub {
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--text-charcoal);
+  margin-bottom: 14px;
+}
+
+.member-topics-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.member-topics-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.9875rem;
+  line-height: 1.65;
+  color: var(--text-charcoal);
+}
+
+.member-topics-list .expect-bullet {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+}
+
+.membership-closing {
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+  font-size: 1rem;
+  line-height: 1.75;
   color: var(--text-secondary);
 }
 
@@ -2174,7 +2395,9 @@ body.subpage {
   .action-grid,
   .programs-grid,
   .dual-feature-grid,
-  .ministries-grid {
+  .ministries-grid,
+  .faq-grid,
+  .connect-list {
     grid-template-columns: 1fr;
   }
 
@@ -2202,8 +2425,21 @@ body.subpage {
 
   .sunday-time-card,
   .kids-callout,
-  .ministry-card {
+  .ministry-card,
+  .membership-card,
+  .faq-card,
+  .connect-card {
     padding: 24px 22px;
+  }
+
+  .schedule-table th,
+  .schedule-table td {
+    padding: 13px 16px;
+    font-size: 0.9125rem;
+  }
+
+  .schedule-when {
+    width: 44%;
   }
 
   .expect-item {
