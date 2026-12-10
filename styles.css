@@ -236,7 +236,7 @@ button {
 .brand-title {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: clamp(0.72rem, 1.15vw, 0.86rem);
+  font-size: clamp(0.92rem, 1.35vw, 1.06rem);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -244,10 +244,9 @@ button {
 .brand-sub {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: clamp(0.65rem, 0.95vw, 0.74rem);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  opacity: 0.85;
+  font-size: clamp(0.68rem, 0.95vw, 0.76rem);
+  letter-spacing: 0.04em;
+  opacity: 0.88;
   margin-top: 2px;
 }
 
@@ -1782,6 +1781,16 @@ body.subpage {
 .hero-title--brand {
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.hero-ministry-sub {
+  margin-top: 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 14px rgba(15, 23, 42, 0.35);
 }
 
 .hero-verse {
