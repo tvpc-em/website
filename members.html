@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Members Portal — Living Way | Tri-Valley Presbyterian Church English Ministry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="subpage">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header is-scrolled site-header--solid" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Living Way — TVPC English Ministry Home">
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/tvpc-icon.png" alt="" class="brand-icon" width="40" height="40" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-title">LIVING WAY</span>
+          <span class="brand-sub">TVPC English Ministry</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About Us</a></li>
+          <li><a href="join-us.html" class="nav-link">Join Us</a></li>
+          <li><a href="our-ministries.html" class="nav-link">Our Ministries</a></li>
+          <li><a href="our-pastor.html" class="nav-link">Our Pastor</a></li>
+          <li><a href="events.html" class="nav-link">Events</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+          <li><a href="members.html" class="nav-signin-btn is-active" aria-current="page">Members</a></li>
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="drawer-header">
+      <a href="index.html" class="brand brand--dark" data-drawer-close>
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/tvpc-icon.png" alt="" class="brand-icon" width="40" height="40" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-title">LIVING WAY</span>
+          <span class="brand-sub">TVPC English Ministry</span>
+        </span>
+      </a>
+      <button type="button" class="icon-close" id="drawer-close" aria-label="Close navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="Mobile Menu Links">
+      <ul class="drawer-list">
+        <li><a href="index.html" class="drawer-link" data-drawer-close>Home</a></li>
+        <li><a href="about.html" class="drawer-link" data-drawer-close>About Us</a></li>
+        <li><a href="join-us.html" class="drawer-link" data-drawer-close>Join Us</a></li>
+        <li><a href="our-ministries.html" class="drawer-link" data-drawer-close>Our Ministries</a></li>
+        <li><a href="our-pastor.html" class="drawer-link" data-drawer-close>Our Pastor</a></li>
+        <li><a href="events.html" class="drawer-link" data-drawer-close>Events</a></li>
+        <li><a href="contact.html" class="drawer-link" data-drawer-close>Contact</a></li>
+      </ul>
+      <div class="drawer-signin-wrap">
+        <a href="members.html" class="btn btn-primary btn-full" aria-current="page" data-drawer-close>Members Portal</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="page-main" id="main-content">
+    <section class="page-title-band">
+      <div class="container">
+        <h1 class="page-title">Members Portal</h1>
+        <span class="page-title-accent" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <div class="page-canvas">
+      <section class="content-section content-section--white">
+        <div class="container">
+          <!-- Loading State -->
+          <div id="portal-loading" class="portal-loading">
+            Loading Members Portal&hellip;
+          </div>
+
+          <!-- Setup Required State (shown until Supabase keys are configured) -->
+          <div id="portal-setup" class="portal-setup-card" hidden>
+            <span class="section-eyebrow">One-Time Setup</span>
+            <h2>Connect Your Supabase Project</h2>
+            <p>
+              The Members Portal is ready! Complete the quick one-time setup in <strong>SUPABASE_SETUP.md</strong> to turn on Google Sign-In, Email Magic Links, and member/leader/small-group permissions:
+            </p>
+            <ol class="portal-setup-steps">
+              <li>Create a free project at <strong>supabase.com</strong> (free up to 50,000 users).</li>
+              <li>Run <code>supabase/schema.sql</code> in the Supabase SQL Editor and add your email as the first Pastor / Admin.</li>
+              <li>Enable <strong>Email</strong> and <strong>Google</strong> under Authentication &rarr; Providers, and add this page URL to Redirect URLs.</li>
+              <li>Paste your <code>supabaseUrl</code> and <code>supabaseAnonKey</code> into <code>supabase-config.js</code> and push to deploy.</li>
+            </ol>
+          </div>
+
+          <!-- Sign-In View -->
+          <div id="portal-auth" class="portal-auth-card" hidden>
+            <div class="portal-auth-header">
+              <span class="section-eyebrow">Living Way Family</span>
+              <h2 class="portal-auth-title">Member Sign In</h2>
+              <p class="portal-auth-subtitle">
+                Access church schedules, retreat plans, small group resources, and shared Google Docs &amp; Sheets.
+              </p>
+            </div>
+
+            <div id="auth-message" class="portal-alert" hidden></div>
+
+            <button type="button" id="google-signin-btn" class="btn-google">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="auth-divider"><span>or sign in with email</span></div>
+
+            <form id="magic-link-form" class="modal-form" novalidate>
+              <div class="form-field">
+                <label for="magic-email">Email Address</label>
+                <input
+                  type="email"
+                  id="magic-email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <button type="submit" id="magic-submit-btn" class="btn btn-primary btn-full">
+                Send Sign-In Link
+              </button>
+            </form>
+
+            <p class="portal-auth-note">
+              Pre-approved Living Way emails enter immediately. New accounts wait briefly for Pastor / Admin approval before accessing member files.
+            </p>
+          </div>
+
+          <!-- Pending Approval / Suspended View -->
+          <div id="portal-pending" class="pending-card" hidden>
+            <span class="section-eyebrow">Account Status</span>
+            <h2 class="content-heading" id="pending-title">Waiting for Approval</h2>
+            <div id="pending-alert" class="portal-alert portal-alert--info"></div>
+
+            <form id="pending-name-form" class="modal-form" style="margin-top: 20px;">
+              <div class="form-field">
+                <label for="pending-full-name">Your Full Name (helps our Pastor recognize you)</label>
+                <input type="text" id="pending-full-name" name="full_name" placeholder="First and Last Name" required />
+              </div>
+              <div class="pending-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Save Name</button>
+                <button type="button" id="pending-refresh-btn" class="btn btn-outline-primary btn-sm">Check Approval Status</button>
+                <button type="button" id="pending-signout-btn" class="btn btn-sm btn-danger-outline">Sign Out</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Approved Members Portal -->
+          <div id="portal-app" hidden>
+            <div class="portal-welcome-bar">
+              <div class="portal-user-meta">
+                <div class="portal-user-row">
+                  <h2 class="portal-greeting" id="portal-greeting">Welcome</h2>
+                  <span class="role-badge" id="portal-role-badge">Member</span>
+                </div>
+                <div class="portal-group-pills" id="portal-group-pills"></div>
+              </div>
+              <button type="button" id="portal-signout-btn" class="btn btn-outline-primary btn-sm">Sign Out</button>
+            </div>
+
+            <div id="portal-toast" class="portal-alert" hidden></div>
+
+            <!-- Section Tabs -->
+            <div class="portal-tabs" role="tablist" aria-label="Portal Sections">
+              <button type="button" class="portal-tab is-active" data-tab="members" role="tab" aria-selected="true">
+                All Members
+              </button>
+              <button type="button" class="portal-tab" data-tab="groups" role="tab" aria-selected="false">
+                My Small Groups
+              </button>
+              <button type="button" class="portal-tab" data-tab="leaders" id="tab-btn-leaders" role="tab" aria-selected="false" hidden>
+                Leaders &amp; Pastors
+              </button>
+              <button type="button" class="portal-tab" data-tab="admin" id="tab-btn-admin" role="tab" aria-selected="false" hidden>
+                Admin Panel <span class="tab-badge" id="pending-count-badge" hidden>0</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: All Members Resources -->
+            <div class="portal-panel" id="panel-members" role="tabpanel">
+              <div class="portal-toolbar">
+                <div class="filter-chips" id="members-filter-chips">
+                  <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                  <button type="button" class="filter-chip" data-filter="schedule">Schedules</button>
+                  <button type="button" class="filter-chip" data-filter="retreat">Retreat Plans</button>
+                  <button type="button" class="filter-chip" data-filter="google">Google Docs &amp; Sheets</button>
+                  <button type="button" class="filter-chip" data-filter="announcement">Announcements</button>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-open-resource-modal="members" id="add-member-resource-btn" hidden>
+                  + Add Resource
+                </button>
+              </div>
+              <div id="members-resources-list"></div>
+            </div>
+
+            <!-- TAB 2: My Small Groups -->
+            <div class="portal-panel" id="panel-groups" role="tabpanel" hidden>
+              <div id="groups-container" class="groups-stack"></div>
+            </div>
+
+            <!-- TAB 3: Leaders & Pastors -->
+            <div class="portal-panel" id="panel-leaders" role="tabpanel" hidden>
+              <div class="portal-toolbar">
+                <div>
+                  <h3 class="content-subheading" style="margin-bottom: 4px;">Leaders &amp; Pastors Hub</h3>
+                  <p style="font-size: 0.925rem; color: var(--text-secondary);">
+                    Private planning sheets, agendas, and shared docs visible only to Leaders and Pastors.
+                  </p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-open-resource-modal="leaders">
+                  + Add Leader Resource
+                </button>
+              </div>
+              <div id="leaders-resources-list"></div>
+            </div>
+
+            <!-- TAB 4: Admin Panel (Pastors / Admins only) -->
+            <div class="portal-panel" id="panel-admin" role="tabpanel" hidden>
+              <div class="admin-stack">
+                <!-- Pending Approvals -->
+                <section class="admin-card">
+                  <div class="admin-card-header">
+                    <h3 class="admin-card-title">Pending Approvals</h3>
+                    <p class="admin-card-sub">Approve new sign-ups as Members or Leaders, or suspend unrecognized accounts.</p>
+                  </div>
+                  <div id="admin-pending-list"></div>
+                </section>
+
+                <!-- Members Directory & Privilege Tiers -->
+                <section class="admin-card">
+                  <div class="admin-card-header">
+                    <h3 class="admin-card-title">Members, Tiers &amp; Small Groups</h3>
+                    <p class="admin-card-sub">Manage privilege tiers (Member, Leader, Pastor / Admin) and assign Small Groups.</p>
+                  </div>
+                  <div id="admin-members-list"></div>
+                </section>
+
+                <!-- Pre-Approved Email Allowlist -->
+                <section class="admin-card">
+                  <div class="admin-card-header">
+                    <h3 class="admin-card-title">Pre-Approved Email Allowlist</h3>
+                    <p class="admin-card-sub">Emails added here receive instant access with their assigned tier on first sign-in.</p>
+                  </div>
+                  <form id="preapprove-form" class="admin-inline-form">
+                    <div class="form-field">
+                      <label for="pre-email">Email</label>
+                      <input type="email" id="pre-email" placeholder="member@gmail.com" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="pre-role">Tier</label>
+                      <select id="pre-role">
+                        <option value="member">Member</option>
+                        <option value="leader">Leader</option>
+                        <option value="admin">Pastor / Admin</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="pre-note">Note (optional)</label>
+                      <input type="text" id="pre-note" placeholder="e.g. Small Group Leader" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Add Email</button>
+                  </form>
+                  <div id="admin-preapproved-list"></div>
+                </section>
+
+                <!-- Manage Small Groups -->
+                <section class="admin-card">
+                  <div class="admin-card-header">
+                    <h3 class="admin-card-title">Small Groups &amp; Ministry Teams</h3>
+                    <p class="admin-card-sub">Create groups so members can access group-specific docs, schedules, and plans.</p>
+                  </div>
+                  <form id="create-group-form" class="admin-inline-form" style="grid-template-columns: 1fr 1.6fr auto;">
+                    <div class="form-field">
+                      <label for="group-name">Group Name</label>
+                      <input type="text" id="group-name" placeholder="e.g. Pleasanton Small Group" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="group-desc">Description</label>
+                      <input type="text" id="group-desc" placeholder="Short description of this group" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Create Group</button>
+                  </form>
+                  <div id="admin-groups-list"></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add / Edit Resource Modal -->
+  <div class="modal" id="resource-modal" role="dialog" aria-modal="true" aria-labelledby="resource-modal-title" hidden>
+    <div class="modal-backdrop" data-portal-modal-close="resource-modal"></div>
+    <div class="modal-dialog modal-dialog--wide">
+      <button type="button" class="icon-close modal-close" data-portal-modal-close="resource-modal" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <div class="modal-header">
+        <h2 class="modal-title" id="resource-modal-title">Add Resource</h2>
+        <p class="modal-subtitle">Share a Google Doc, Sheet, Drive folder, schedule, retreat plan, or announcement.</p>
+      </div>
+      <form id="resource-form" class="modal-form">
+        <input type="hidden" id="res-id" value="" />
+        <div class="form-field">
+          <label for="res-title">Title</label>
+          <input type="text" id="res-title" placeholder="e.g. Spring 2027 Retreat Planning Sheet" required />
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="res-category">Category</label>
+            <select id="res-category">
+              <option value="schedule">Schedule</option>
+              <option value="retreat">Retreat Plan</option>
+              <option value="doc">Google Doc</option>
+              <option value="sheet">Google Sheet</option>
+              <option value="drive">Google Drive Folder</option>
+              <option value="announcement">Announcement / Note</option>
+              <option value="other">Other Link</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="res-visibility">Who Can Access</label>
+            <select id="res-visibility">
+              <option value="members">All Approved Members</option>
+              <option value="leaders">Leaders &amp; Pastors Only</option>
+              <option value="group">Specific Small Group</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field" id="res-group-field" hidden>
+          <label for="res-group-id">Select Small Group</label>
+          <select id="res-group-id"></select>
+        </div>
+        <div class="form-field">
+          <label for="res-url">Link URL (Google Doc, Sheet, Drive, etc. — optional for announcements)</label>
+          <input type="url" id="res-url" placeholder="https://docs.google.com/..." />
+        </div>
+        <div class="form-field">
+          <label for="res-description">Description / Details</label>
+          <textarea id="res-description" rows="3" placeholder="Brief notes, dates, or instructions for members..."></textarea>
+        </div>
+        <div class="form-checks">
+          <label class="checkbox-label">
+            <input type="checkbox" id="res-pinned" />
+            <span>Pin to top of this section</span>
+          </label>
+        </div>
+        <p id="resource-form-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full" id="res-submit-btn">Save Resource</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Small Groups Modal (Admin) -->
+  <div class="modal" id="member-groups-modal" role="dialog" aria-modal="true" aria-labelledby="member-groups-title" hidden>
+    <div class="modal-backdrop" data-portal-modal-close="member-groups-modal"></div>
+    <div class="modal-dialog">
+      <button type="button" class="icon-close modal-close" data-portal-modal-close="member-groups-modal" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <div class="modal-header">
+        <h2 class="modal-title" id="member-groups-title">Assign Small Groups</h2>
+        <p class="modal-subtitle" id="member-groups-subtitle"></p>
+      </div>
+      <form id="member-groups-form">
+        <input type="hidden" id="assign-user-id" value="" />
+        <div id="assign-groups-checkboxes" class="group-checkbox-list"></div>
+        <button type="submit" class="btn btn-primary btn-full">Save Group Assignments</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer site-footer--minimal">
+    <div class="container">
+      <div class="footer-minimal-inner">
+        <a href="index.html" class="brand brand--footer">
+          <span class="brand-badge" aria-hidden="true">
+            <img src="assets/tvpc-icon.png" alt="" class="brand-icon" width="40" height="40" />
+          </span>
+          <span class="brand-name">
+            <span class="brand-title">LIVING WAY</span>
+            <span class="brand-sub">TVPC English Ministry</span>
+          </span>
+        </a>
+        <nav class="footer-minimal-nav" aria-label="Footer Navigation">
+          <a href="index.html">Home</a>
+          <a href="about.html">About Us</a>
+          <a href="join-us.html">Join Us</a>
+          <a href="our-ministries.html">Our Ministries</a>
+          <a href="our-pastor.html">Our Pastor</a>
+          <a href="events.html">Events</a>
+          <a href="contact.html">Contact</a>
+          <a href="members.html">Members</a>
+        </nav>
+        <p class="footer-minimal-copy">
+          &copy; <span id="current-year">2026</span> Tri-Valley Presbyterian Church English Ministry. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="members.js"></script>
+</body>
+</html>
