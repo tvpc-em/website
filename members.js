@@ -1,7 +1,7 @@
 /* ==========================================================================
    Living Way — Members Portal Logic (Supabase Auth + Role/Group RLS)
    Supports:
-     - Sign in with Google + Email Magic Link
+     - Sign in with Google + Email & Password (Sign In / Create Account)
      - Pre-approved allowlist + Pending Approval queue
      - Privilege Tiers: Member, Leader, Pastor / Admin
      - Small Group–scoped resources & shared Google Docs / Sheets / Drive links
@@ -22,9 +22,14 @@
 
   const authMessage = document.getElementById("auth-message");
   const googleSignInBtn = document.getElementById("google-signin-btn");
-  const magicLinkForm = document.getElementById("magic-link-form");
-  const magicEmailInput = document.getElementById("magic-email");
-  const magicSubmitBtn = document.getElementById("magic-submit-btn");
+  const authModeTabs = Array.from(document.querySelectorAll("[data-auth-mode]"));
+  const emailAuthForm = document.getElementById("email-auth-form");
+  const authNameField = document.getElementById("auth-name-field");
+  const authNameInput = document.getElementById("auth-full-name");
+  const authEmailInput = document.getElementById("auth-email");
+  const authPasswordInput = document.getElementById("auth-password");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
+  let authMode = "signin";
 
   const pendingTitle = document.getElementById("pending-title");
   const pendingAlert = document.getElementById("pending-alert");
@@ -195,6 +200,9 @@
         provider: "google",
         options: {
           redirectTo: getRedirectUrl(),
+          queryParams: {
+            prompt: "select_account",
+          },
         },
       });
       if (error) {
@@ -204,40 +212,112 @@
     });
   }
 
-  if (magicLinkForm) {
-    magicLinkForm.addEventListener("submit", async (event) => {
+  const setAuthMode = (mode) => {
+    authMode = mode === "signup" ? "signup" : "signin";
+    const isSignup = authMode === "signup";
+    authMessage.hidden = true;
+
+    authModeTabs.forEach((tab) => {
+      const active = tab.dataset.authMode === authMode;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+
+    if (authNameField) authNameField.hidden = !isSignup;
+    if (authPasswordInput) {
+      authPasswordInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+      authPasswordInput.placeholder = isSignup ? "Create a password (min. 6 characters)" : "Enter your password";
+    }
+    if (authSubmitBtn) {
+      authSubmitBtn.textContent = isSignup ? "Create Account" : "Sign In";
+    }
+  };
+
+  authModeTabs.forEach((tab) => {
+    tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode));
+  });
+
+  if (emailAuthForm) {
+    emailAuthForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!state.sb) return;
-      const email = (magicEmailInput.value || "").trim().toLowerCase();
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showAlert(authMessage, "error", "Please enter a valid email address.");
-        magicEmailInput.focus();
+
+      const fullName = (authNameInput ? authNameInput.value : "").trim();
+      const email = (authEmailInput.value || "").trim().toLowerCase();
+      const password = authPasswordInput.value || "";
+      const isSignup = authMode === "signup";
+
+      if (isSignup && !fullName) {
+        showAlert(authMessage, "error", "Please enter your full name.");
+        authNameInput.focus();
         return;
       }
 
-      magicSubmitBtn.disabled = true;
-      magicSubmitBtn.textContent = "Sending link...";
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAlert(authMessage, "error", "Please enter a valid email address.");
+        authEmailInput.focus();
+        return;
+      }
+
+      if (password.length < 6) {
+        showAlert(authMessage, "error", "Password must be at least 6 characters.");
+        authPasswordInput.focus();
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = isSignup ? "Creating account..." : "Signing in...";
       authMessage.hidden = true;
 
-      const { error } = await state.sb.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: getRedirectUrl(),
-        },
-      });
+      if (isSignup) {
+        const { data, error } = await state.sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName },
+            emailRedirectTo: getRedirectUrl(),
+          },
+        });
 
-      magicSubmitBtn.disabled = false;
-      magicSubmitBtn.textContent = "Send Sign-In Link";
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "Create Account";
 
-      if (error) {
-        showAlert(authMessage, "error", error.message);
+        if (error) {
+          showAlert(authMessage, "error", error.message);
+          return;
+        }
+
+        if (data && data.session) {
+          state.session = data.session;
+          emailAuthForm.reset();
+          await loadPortalData();
+        } else {
+          showAlert(
+            authMessage,
+            "success",
+            `Account created for ${email}. Check your inbox to confirm your email, or sign in with Google.`
+          );
+          emailAuthForm.reset();
+        }
       } else {
-        showAlert(
-          authMessage,
-          "success",
-          `Sign-in link sent to ${email}. Open your inbox and click the link to enter the Living Way portal.`
-        );
-        magicLinkForm.reset();
+        const { data, error } = await state.sb.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "Sign In";
+
+        if (error) {
+          showAlert(authMessage, "error", error.message);
+          return;
+        }
+
+        if (data && data.session) {
+          state.session = data.session;
+          emailAuthForm.reset();
+          await loadPortalData();
+        }
       }
     });
   }
@@ -247,6 +327,8 @@
     await state.sb.auth.signOut();
     state.session = null;
     state.profile = null;
+    if (googleSignInBtn) googleSignInBtn.disabled = false;
+    if (authMessage) authMessage.hidden = true;
     showView("auth");
   };
 

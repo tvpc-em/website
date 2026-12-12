@@ -143,22 +143,53 @@
               <span>Continue with Google</span>
             </button>
 
-            <div class="auth-divider"><span>or sign in with email</span></div>
+            <div class="auth-divider"><span>or use email &amp; password</span></div>
 
-            <form id="magic-link-form" class="modal-form" novalidate>
+            <div class="auth-mode-tabs" role="tablist" aria-label="Email sign in mode">
+              <button type="button" class="auth-mode-tab is-active" data-auth-mode="signin" role="tab" aria-selected="true">
+                Sign In
+              </button>
+              <button type="button" class="auth-mode-tab" data-auth-mode="signup" role="tab" aria-selected="false">
+                Create Account
+              </button>
+            </div>
+
+            <form id="email-auth-form" class="modal-form" novalidate>
+              <div class="form-field" id="auth-name-field" hidden>
+                <label for="auth-full-name">Full Name</label>
+                <input
+                  type="text"
+                  id="auth-full-name"
+                  name="full_name"
+                  placeholder="First and Last Name"
+                  autocomplete="name"
+                />
+              </div>
               <div class="form-field">
-                <label for="magic-email">Email Address</label>
+                <label for="auth-email">Email Address</label>
                 <input
                   type="email"
-                  id="magic-email"
+                  id="auth-email"
                   name="email"
                   placeholder="you@example.com"
                   autocomplete="email"
                   required
                 />
               </div>
-              <button type="submit" id="magic-submit-btn" class="btn btn-primary btn-full">
-                Send Sign-In Link
+              <div class="form-field">
+                <label for="auth-password">Password</label>
+                <input
+                  type="password"
+                  id="auth-password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  minlength="6"
+                  required
+                />
+              </div>
+              <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">
+                Sign In
               </button>
             </form>
 
