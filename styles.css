@@ -1866,6 +1866,166 @@ body.subpage {
   color: rgba(255, 255, 255, 0.86);
 }
 
+/* ==========================================================================
+   HOME PAGE SCROLLING SUMMARY WIDGETS (One Wide Widget Per Section)
+   Each widget starts with a clean white background and has its own hook class
+   below so you can easily add a photo or custom background later.
+   ========================================================================== */
+.home-widgets {
+  background-color: var(--bg-soft);
+  padding: 68px 0 84px;
+}
+
+.home-widgets-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.home-widget {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-white);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 48px 52px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-med),
+    box-shadow var(--transition-med),
+    border-color var(--transition-med);
+}
+
+.home-widget:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(26, 75, 161, 0.28);
+}
+
+/* Per-widget background hooks (swap background-color / add background-image here) */
+.home-widget--about { background-color: var(--bg-white); }
+.home-widget--join { background-color: var(--bg-white); }
+.home-widget--ministries { background-color: var(--bg-white); }
+.home-widget--pastor { background-color: var(--bg-white); }
+.home-widget--events { background-color: var(--bg-white); }
+.home-widget--contact { background-color: var(--bg-white); }
+
+.home-widget-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.home-widget-body {
+  flex: 1;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.home-widget-title {
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  color: var(--text-heading);
+  margin-bottom: 12px;
+}
+
+.home-widget-text {
+  font-size: 1.025rem;
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+.home-widget-meta {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.widget-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-charcoal);
+}
+
+.widget-chip--primary {
+  background: var(--primary-tint);
+  border-color: rgba(26, 75, 161, 0.22);
+  color: var(--primary);
+}
+
+.home-widget-action {
+  flex-shrink: 0;
+}
+
+/* Pastor Widget Split */
+.home-widget-pastor-wrap {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-widget-pastor-photo {
+  width: 120px;
+  height: 150px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-widget-pastor-role {
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-top: -6px;
+  margin-bottom: 12px;
+}
+
+.home-widget-contact-lines {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-widget-contact-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.975rem;
+  color: var(--text-charcoal);
+  font-weight: 500;
+}
+
+.home-widget-contact-line svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.home-widget-contact-line a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.home-widget-contact-line a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
 /* Shared Subpage Content Sections */
 .content-section {
   padding: 72px 0;
@@ -3235,6 +3395,12 @@ body.subpage {
   .pastor-photo-wrap {
     max-width: 240px;
   }
+
+  .home-widget-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -3287,8 +3453,24 @@ body.subpage {
   .portal-setup-card,
   .portal-welcome-bar,
   .group-block,
-  .admin-card {
+  .admin-card,
+  .home-widget {
     padding: 26px 20px;
+  }
+
+  .home-widgets {
+    padding: 48px 0 64px;
+  }
+
+  .home-widget-pastor-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .home-widget-action,
+  .home-widget-action .btn {
+    width: 100%;
   }
 
   .hero-actions {
