@@ -102,21 +102,125 @@
     <div class="page-canvas">
       <section class="content-section content-section--white" aria-labelledby="join-sunday-heading">
         <div class="container">
-          <div class="content-narrow">
-            <div class="sunday-time-card">
-              <div>
-                <span class="section-eyebrow">Sunday Worship</span>
-                <h2 class="content-heading" id="join-sunday-heading">Join Us on Sunday</h2>
-              </div>
-              <div class="sunday-time-pill">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span>Time: 11:00 AM | EM Chapel</span>
-              </div>
+          <div class="sunday-time-card">
+            <div>
+              <span class="section-eyebrow">Sunday Worship</span>
+              <h2 class="content-heading" id="join-sunday-heading">Join Us on Sunday</h2>
+            </div>
+            <div class="sunday-time-pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Time: 11:00 AM | EM Chapel</span>
+            </div>
+          </div>
+
+          <!-- 11:00 AM Simultaneous Sunday Service Section -->
+          <div class="service-11am" aria-labelledby="service-11am-heading">
+            <div class="service-11am-header">
+              <span class="section-eyebrow">One Time for the Whole Family</span>
+              <h3 class="service-11am-heading" id="service-11am-heading">All Ministries Meet Together at 11:00 AM</h3>
+              <p class="service-11am-lead">
+                Parents can worship with peace of mind knowing Nursery, Children&rsquo;s Ministry, and Youth Group all run simultaneously with English Ministry worship.
+              </p>
             </div>
 
+            <!-- Horizontal 11:00 AM Time Marker -->
+            <div class="service-time-marker" role="group" aria-label="11:00 AM Service Start">
+              <span class="service-time-badge">
+                <span aria-hidden="true">&#128336;</span>
+                <span>11:00 AM &middot; Service Starts</span>
+              </span>
+              <span class="service-time-line" aria-hidden="true"></span>
+              <span class="service-time-tag">4 Simultaneous Ministries</span>
+            </div>
+
+            <!-- 4 Side-by-Side Color-Coded Ministry Columns -->
+            <div class="service-columns">
+              <!-- 1. Adults / English Ministry (Slate / Indigo) -->
+              <article class="service-col service-col--indigo">
+                <div class="service-col-top">
+                  <span class="service-col-icon" aria-hidden="true">&#9962;</span>
+                  <span class="service-col-age">Adults</span>
+                </div>
+                <h4 class="service-col-title">English Ministry</h4>
+                <p class="service-col-location">Main Sanctuary</p>
+                <p class="service-col-desc">
+                  Modern worship and practical, Bible-centered preaching together as one church family.
+                </p>
+                <div class="service-col-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                  <span>Greeters welcome you at the door; come as you are, no dress code.</span>
+                </div>
+              </article>
+
+              <!-- 2. Nursery / Childcare (Teal) -->
+              <article class="service-col service-col--teal">
+                <div class="service-col-top">
+                  <span class="service-col-icon" aria-hidden="true">&#127868;</span>
+                  <span class="service-col-age">0&ndash;2 yrs</span>
+                </div>
+                <h4 class="service-col-title">Nursery / Childcare</h4>
+                <p class="service-col-location">Drop-off opens 10:45 AM</p>
+                <p class="service-col-desc">
+                  Warm, attentive care for infants and toddlers throughout the 11:00 AM worship service.
+                </p>
+                <div class="service-col-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                  <span>Secure check-in with matching parent tags &amp; background-checked volunteers.</span>
+                </div>
+              </article>
+
+              <!-- 3. Children's Ministry (Amber / Orange) -->
+              <article class="service-col service-col--amber">
+                <div class="service-col-top">
+                  <span class="service-col-icon" aria-hidden="true">&#127912;</span>
+                  <span class="service-col-age">Pre-K &ndash; 5th</span>
+                </div>
+                <h4 class="service-col-title">Children&rsquo;s Ministry</h4>
+                <p class="service-col-location">Kids Worship &amp; Lesson</p>
+                <p class="service-col-desc">
+                  Joyful kids worship, age-appropriate Bible lessons, and interactive small-group activities.
+                </p>
+                <div class="service-col-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                  <span>Matching parent check-in tags &amp; background-checked teachers.</span>
+                </div>
+              </article>
+
+              <!-- 4. Youth Group (Rose / Coral) -->
+              <article class="service-col service-col--rose">
+                <div class="service-col-top">
+                  <span class="service-col-icon" aria-hidden="true">&#127928;</span>
+                  <span class="service-col-age">6th &ndash; 12th</span>
+                </div>
+                <h4 class="service-col-title">Youth Group</h4>
+                <p class="service-col-location">Youth Chapel / Fellowship Hall</p>
+                <p class="service-col-desc">
+                  Student worship, gospel-centered teaching, and real friendships for middle &amp; high schoolers.
+                </p>
+                <div class="service-col-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                  <span>Welcoming, background-checked youth leaders &amp; student check-in.</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="content-narrow join-expect-wrap">
             <h3 class="content-subheading">What to Expect</h3>
             <ul class="expect-list">
               <li class="expect-item">
