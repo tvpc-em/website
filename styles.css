@@ -1969,6 +1969,125 @@ body.subpage {
   flex-shrink: 0;
 }
 
+/* Join Us Sunday Schedule Table inside Home Widget */
+.join-schedule-wrap {
+  position: relative;
+  z-index: 1;
+  margin-top: 28px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-white);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.join-schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  table-layout: fixed;
+}
+
+.join-schedule-table thead {
+  background: linear-gradient(180deg, rgba(26, 75, 161, 0.06) 0%, rgba(26, 75, 161, 0.1) 100%);
+  border-bottom: 1px solid rgba(26, 75, 161, 0.16);
+}
+
+.join-schedule-table th {
+  padding: 15px 16px;
+  vertical-align: top;
+  border-right: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.join-schedule-table th:last-child {
+  border-right: 0;
+}
+
+.join-schedule-col--time {
+  width: 136px;
+}
+
+.join-schedule-th-title {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--text-heading);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.join-schedule-emoji {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.join-schedule-th-sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.join-schedule-table tbody td {
+  padding: 18px 16px;
+  vertical-align: top;
+  background: var(--bg-white);
+  border-right: 1px solid var(--border-light);
+}
+
+.join-schedule-table tbody td:last-child {
+  border-right: 0;
+}
+
+.join-schedule-table tbody td.join-schedule-time-cell {
+  vertical-align: middle;
+  background: var(--bg-soft);
+}
+
+.join-schedule-time-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  border: 1px solid rgba(26, 75, 161, 0.22);
+  color: var(--primary);
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.join-schedule-room {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  line-height: 1.45;
+}
+
+.join-schedule-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.835rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.join-schedule-mobile-label,
+.join-schedule-mobile-head {
+  display: none;
+}
+
 /* Pastor Widget Split */
 .home-widget-pastor-wrap {
   display: flex;
@@ -3402,6 +3521,73 @@ body.subpage {
     align-items: flex-start;
     gap: 24px;
   }
+
+  .join-schedule-table,
+  .join-schedule-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .join-schedule-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .join-schedule-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .join-schedule-table tbody td.join-schedule-time-cell {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    background: linear-gradient(180deg, rgba(26, 75, 161, 0.06) 0%, rgba(26, 75, 161, 0.1) 100%);
+    border-right: 0;
+    border-bottom: 1px solid rgba(26, 75, 161, 0.16);
+  }
+
+  .join-schedule-mobile-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--text-heading);
+  }
+
+  .join-schedule-table tbody td:not(.join-schedule-time-cell) {
+    display: block;
+    padding: 16px 18px;
+    border-right: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .join-schedule-table tbody td:nth-child(3),
+  .join-schedule-table tbody td:nth-child(5) {
+    border-right: 0;
+  }
+
+  .join-schedule-table tbody td:nth-child(4),
+  .join-schedule-table tbody td:nth-child(5) {
+    border-bottom: 0;
+  }
+
+  .join-schedule-mobile-head {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 8px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -3472,6 +3658,28 @@ body.subpage {
   .home-widget-action,
   .home-widget-action .btn {
     width: 100%;
+  }
+
+  .join-schedule-wrap {
+    margin-top: 22px;
+  }
+
+  .join-schedule-table tbody tr {
+    grid-template-columns: 1fr;
+  }
+
+  .join-schedule-table tbody td:not(.join-schedule-time-cell) {
+    padding: 15px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .join-schedule-table tbody td:nth-child(4) {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .join-schedule-table tbody td:last-child {
+    border-bottom: 0;
   }
 
   .hero-actions {
