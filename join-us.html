@@ -107,12 +107,54 @@
               <span class="section-eyebrow">Sunday Worship</span>
               <h2 class="content-heading" id="join-sunday-heading">Join Us on Sunday</h2>
             </div>
-            <div class="sunday-time-pill">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              <span>Time: 11:00 AM | EM Chapel</span>
+            <div class="sunday-time-side">
+              <div class="sunday-time-pill">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>Time: 11:00 AM | EM Chapel</span>
+              </div>
+              <button type="button" class="directions-btn" id="directions-toggle" aria-expanded="false" aria-controls="directions-panel">
+                <span class="directions-btn-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                <span class="directions-btn-text">
+                  <span class="directions-btn-title">Directions <span class="directions-btn-hint" id="directions-hint">Show map</span></span>
+                  <span class="directions-btn-line">5925 W. Las Positas Blvd. Pleasanton, CA 94588</span>
+                  <span class="directions-btn-line">925-227-0880</span>
+                </span>
+                <svg class="directions-btn-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="directions-panel" id="directions-panel" hidden>
+              <div class="map-frame-wrap">
+                <iframe
+                  class="map-frame"
+                  title="Google Map showing 5925 W. Las Positas Blvd. Pleasanton, CA 94588, USA"
+                  data-src="https://maps.google.com/maps?q=5925+W.+Las+Positas+Blvd.+Pleasanton,+CA+94588,+USA&amp;t=&amp;z=16&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <div class="directions-panel-actions">
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&amp;destination=5925+W.+Las+Positas+Blvd.+Pleasanton,+CA+94588,+USA"
+                  class="btn btn-primary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Get Directions in Google Maps <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="tel:9252270880" class="btn btn-outline-primary">Call 925-227-0880</a>
+              </div>
             </div>
           </div>
 

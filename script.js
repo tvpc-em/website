@@ -308,4 +308,27 @@
   window.addEventListener("pageshow", refreshNavAuth);
   // members.js and sermons.js call this when the session changes on their page.
   window.LivingWay = Object.assign(window.LivingWay || {}, { refreshNavAuth });
+
+  /* ------------------------------------------------------------------------
+     6. DIRECTIONS BUTTON (Join Us page)
+     Shows or hides the map under the Sunday time. The map is only loaded
+     from Google the first time it is opened.
+     ------------------------------------------------------------------------ */
+  const directionsToggle = document.getElementById("directions-toggle");
+  const directionsPanel = document.getElementById("directions-panel");
+  const directionsHint = document.getElementById("directions-hint");
+
+  if (directionsToggle && directionsPanel) {
+    directionsToggle.addEventListener("click", () => {
+      const opening = directionsPanel.hidden;
+      if (opening) {
+        const frame = directionsPanel.querySelector("iframe[data-src]");
+        if (frame && !frame.getAttribute("src")) frame.setAttribute("src", frame.dataset.src);
+      }
+      directionsPanel.hidden = !opening;
+      directionsToggle.setAttribute("aria-expanded", String(opening));
+      if (directionsHint) directionsHint.textContent = opening ? "Hide map" : "Show map";
+      if (opening) directionsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
 })();
