@@ -111,34 +111,6 @@
         </div>
       </section>
 
-      <section class="content-section content-section--soft" aria-labelledby="sermons-heading">
-        <div class="container">
-          <div class="content-narrow">
-            <span class="section-eyebrow">Watch</span>
-            <div class="sermons-head">
-              <h2 class="content-heading" id="sermons-heading">Sermons</h2>
-              <button type="button" class="btn btn-primary btn-sm" id="sermon-add-btn" hidden>+ Add Sermon</button>
-            </div>
-
-            <p class="sermons-notice" id="sermons-notice" role="status" aria-live="polite" hidden></p>
-
-            <div class="sermon-player" id="sermon-player" hidden>
-              <div class="sermon-player-frame" id="sermon-player-frame"></div>
-              <div class="sermon-player-meta">
-                <h3 class="sermon-player-title" id="sermon-player-title"></h3>
-                <p class="sermon-player-date" id="sermon-player-date"></p>
-              </div>
-            </div>
-
-            <p class="sermons-status" id="sermons-status" role="status">Loading sermons&hellip;</p>
-            <ul class="sermon-list" id="sermon-list"></ul>
-
-            <p class="sermons-signin-note" id="sermons-signin-note" hidden>
-              Leaders and pastors: <a href="members.html" class="text-link">sign in</a> to add, edit, or remove sermons, then return to this page.
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
 
@@ -171,42 +143,6 @@
     </div>
   </footer>
 
-  <div class="modal" id="sermon-modal" role="dialog" aria-modal="true" aria-labelledby="sermon-modal-title" hidden>
-    <div class="modal-backdrop" data-sermon-modal-close></div>
-    <div class="modal-dialog">
-      <button type="button" class="icon-close modal-close" data-sermon-modal-close aria-label="Close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-      <div class="modal-header">
-        <h2 class="modal-title" id="sermon-modal-title">Add Sermon</h2>
-        <p class="modal-subtitle">Paste the YouTube link for the sermon and set the date it was recorded.</p>
-      </div>
-      <form id="sermon-form" class="modal-form" novalidate>
-        <input type="hidden" id="sermon-id" value="" />
-        <div class="form-field">
-          <label for="sermon-title">Sermon Title</label>
-          <input type="text" id="sermon-title" maxlength="200" placeholder="e.g. Grow in Grace" required />
-        </div>
-        <div class="form-field">
-          <label for="sermon-date">Date Recorded</label>
-          <input type="date" id="sermon-date" required />
-        </div>
-        <div class="form-field">
-          <label for="sermon-url">YouTube Link</label>
-          <input type="url" id="sermon-url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." required />
-        </div>
-        <p id="sermon-form-error" class="form-error" hidden></p>
-        <button type="submit" class="btn btn-primary btn-full" id="sermon-submit-btn">Save Sermon</button>
-      </form>
-    </div>
-  </div>
-
   <script src="script.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="sermons.js"></script>
 </body>
 </html>

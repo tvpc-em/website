@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Living Way — Worship & Media: Sermons list
+   Living Way — Sermons page (sermons.html)
    - Anyone can view published sermons and play them on this page.
    - Approved Leaders and Pastors / Admins (signed in through members.html)
      can add, edit, and delete sermons.
