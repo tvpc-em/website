@@ -270,4 +270,42 @@
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
+
+  /* ------------------------------------------------------------------------
+     5. SIGN IN / MEMBERS BUTTON
+     Shows "Members" on every page while a member is signed in, and "Sign In"
+     otherwise. Supabase keeps the signed-in session in this browser's
+     localStorage under "sb-<project>-auth-token"; reading it here means the
+     public pages do not need to load the Supabase library.
+     ------------------------------------------------------------------------ */
+  const hasMemberSession = () => {
+    try {
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const key = window.localStorage.key(i) || "";
+        if (!/^sb-.+-auth-token$/.test(key)) continue;
+        const session = JSON.parse(window.localStorage.getItem(key) || "null");
+        if (session && (session.access_token || session.refresh_token)) return true;
+      }
+    } catch {
+      /* Storage unavailable or unreadable: treat as signed out. */
+    }
+    return false;
+  };
+
+  const refreshNavAuth = () => {
+    const signedIn = hasMemberSession();
+    document.querySelectorAll(".nav-signin-btn").forEach((link) => {
+      link.textContent = signedIn ? "Members" : "Sign In";
+    });
+    document.querySelectorAll(".drawer-signin-wrap a").forEach((link) => {
+      link.textContent = signedIn ? "Members Portal" : "Member Sign In";
+    });
+  };
+
+  refreshNavAuth();
+  // Signing in or out in another tab, or returning to this page with Back.
+  window.addEventListener("storage", refreshNavAuth);
+  window.addEventListener("pageshow", refreshNavAuth);
+  // members.js and sermons.js call this when the session changes on their page.
+  window.LivingWay = Object.assign(window.LivingWay || {}, { refreshNavAuth });
 })();

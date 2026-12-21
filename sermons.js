@@ -425,6 +425,7 @@
     state.sb.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT") return;
       window.setTimeout(async () => {
+        if (window.LivingWay && window.LivingWay.refreshNavAuth) window.LivingWay.refreshNavAuth();
         const wasManaging = state.canManage;
         const wasSignedIn = state.signedIn;
         await refreshPermissions(session);

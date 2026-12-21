@@ -1194,6 +1194,9 @@
 
     state.sb.auth.onAuthStateChange(async (event, session) => {
       state.session = session;
+      if (window.LivingWay && window.LivingWay.refreshNavAuth) {
+        window.setTimeout(window.LivingWay.refreshNavAuth, 0);
+      }
       if (event === "SIGNED_IN" && session) {
         // Clean hash tokens from URL after OAuth / magic-link redirect
         if (window.location.hash && window.location.hash.includes("access_token")) {
