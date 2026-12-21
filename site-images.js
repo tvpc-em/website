@@ -1,0 +1,383 @@
+/* ==========================================================================
+   Living Way — Home page photos
+   - Everyone sees the photos leaders have chosen for the main background and
+     for each home page box. A place with no chosen photo keeps its default.
+   - Approved Leaders and Pastors / Admins (signed in through members.html) get
+     "Change photo" buttons on this page.
+   Backed by `public.site_images` and the `site-images` storage bucket
+   (supabase/003_site_images.sql). The iPhone app uses the same table, so the
+   slot names here must match `SiteImageSlot` in the app.
+   ========================================================================== */
+
+(() => {
+  "use strict";
+
+  const config = window.LIVING_WAY_AUTH_CONFIG || {};
+  const supabaseUrl = (config.supabaseUrl || "").trim().replace(/\/+$/, "");
+  const supabaseAnonKey = (config.supabaseAnonKey || "").trim();
+  if (!supabaseUrl || !supabaseAnonKey) return;
+
+  const BUCKET = "site-images";
+  const CACHE_KEY = "lw-site-images-v1";
+  const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  const MAX_EDGE = 2400; // longest side, in pixels, of an uploaded photo
+  const JPEG_QUALITY = 0.85;
+  const PUBLIC_PREFIX = `${supabaseUrl}/storage/v1/object/public/${BUCKET}/`;
+
+  const SLOTS = [
+    { slot: "home_hero", selector: ".hero", target: ".hero-bg", kind: "hero", label: "main background" },
+    { slot: "home_about", selector: ".home-widget--about", kind: "widget", label: "About Us box" },
+    { slot: "home_join", selector: ".home-widget--join", kind: "widget", label: "Join Us box" },
+    { slot: "home_ministries", selector: ".home-widget--ministries", kind: "widget", label: "Our Ministries box" },
+    { slot: "home_events", selector: ".home-widget--events", kind: "widget", label: "Events box" },
+    { slot: "home_contact", selector: ".home-widget--contact", kind: "widget", label: "Contact box" },
+  ].filter((entry) => document.querySelector(entry.selector));
+  if (SLOTS.length === 0) return;
+
+  const state = {
+    rows: new Map(), // slot -> { image_url, storage_path }
+    backendReady: false,
+    sb: null,
+    userId: null,
+    canManage: false,
+    busy: false,
+  };
+
+  /* ---------- Showing photos ---------- */
+
+  // Only ever use photos from our own storage bucket, and only links made of
+  // plain URL characters, because the link is placed inside a CSS url("...").
+  const isOurImage = (url) =>
+    typeof url === "string" &&
+    url.startsWith(PUBLIC_PREFIX) &&
+    /^[A-Za-z0-9_\-./]+$/.test(url.slice(PUBLIC_PREFIX.length));
+
+  const applySlot = (entry) => {
+    const host = document.querySelector(entry.selector);
+    if (!host) return;
+    const row = state.rows.get(entry.slot);
+    const url = row && isOurImage(row.image_url) ? row.image_url : null;
+
+    const show = (ready) => {
+      if (entry.kind === "hero") {
+        const bg = host.querySelector(entry.target);
+        if (bg) bg.style.backgroundImage = ready ? `url("${url}")` : "";
+      } else {
+        host.classList.toggle("home-widget--photo", ready);
+        if (ready) host.style.setProperty("--widget-photo", `url("${url}")`);
+        else host.style.removeProperty("--widget-photo");
+      }
+    };
+
+    if (!url) {
+      show(false);
+      return;
+    }
+    // Swap only once the photo has loaded, so the default stays visible until then.
+    const probe = new Image();
+    probe.onload = () => {
+      const current = state.rows.get(entry.slot);
+      if (current && current.image_url === url) show(true);
+    };
+    probe.src = url;
+  };
+
+  const applyAll = () => SLOTS.forEach(applySlot);
+
+  const setRows = (list) => {
+    state.rows = new Map();
+    (list || []).forEach((row) => {
+      if (row && typeof row.slot === "string" && isOurImage(row.image_url)) {
+        state.rows.set(row.slot, { image_url: row.image_url, storage_path: row.storage_path || "" });
+      }
+    });
+  };
+
+  const saveCache = () => {
+    try {
+      const list = Array.from(state.rows, ([slot, row]) => ({ slot, ...row }));
+      window.localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+    } catch {
+      /* Storage unavailable: the page still works, it just re-fetches each visit. */
+    }
+  };
+
+  const loadCache = () => {
+    try {
+      setRows(JSON.parse(window.localStorage.getItem(CACHE_KEY) || "[]"));
+    } catch {
+      setRows([]);
+    }
+  };
+
+  const fetchRows = async () => {
+    const response = await fetch(`${supabaseUrl}/rest/v1/site_images?select=slot,image_url,storage_path`, {
+      headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` },
+    });
+    if (!response.ok) throw new Error(`site_images request failed (HTTP ${response.status})`);
+    return response.json();
+  };
+
+  /* ---------- Leader controls ---------- */
+
+  let toastTimer = null;
+  const toast = (message, isError) => {
+    let node = document.getElementById("site-photo-toast");
+    if (!node) {
+      node = document.createElement("div");
+      node.id = "site-photo-toast";
+      node.className = "site-photo-toast";
+      node.setAttribute("role", "status");
+      node.setAttribute("aria-live", "polite");
+      document.body.appendChild(node);
+    }
+    node.textContent = message;
+    node.classList.toggle("site-photo-toast--error", Boolean(isError));
+    node.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      node.hidden = true;
+    }, isError ? 9000 : 4000);
+  };
+
+  const hasMemberSession = () => {
+    try {
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        if (/^sb-.+-auth-token$/.test(window.localStorage.key(i) || "")) return true;
+      }
+    } catch {
+      /* ignore */
+    }
+    return false;
+  };
+
+  const loadSupabaseJs = () =>
+    new Promise((resolve, reject) => {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        resolve();
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = SUPABASE_JS;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Could not load the sign-in library."));
+      document.head.appendChild(script);
+    });
+
+  // Shrinks the chosen photo and re-saves it as a JPEG. This keeps uploads small
+  // and drops hidden details such as the location the photo was taken.
+  const toJpegBlob = async (file) => {
+    let source;
+    try {
+      source = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+      source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("This photo format can't be read here. Please choose a JPEG or PNG."));
+        };
+        img.src = objectUrl;
+      });
+    }
+    const width = source.width || source.naturalWidth;
+    const height = source.height || source.naturalHeight;
+    if (!width || !height) throw new Error("This photo could not be read. Please choose a different one.");
+    const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; // behind transparent PNGs
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    if (typeof source.close === "function") source.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+    if (!blob) throw new Error("This photo could not be prepared for upload.");
+    return blob;
+  };
+
+  const removeFile = async (path) => {
+    if (!path) return;
+    // Best effort: a leftover file is harmless, so a failure here is not shown.
+    try {
+      await state.sb.storage.from(BUCKET).remove([path]);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const setBusy = (busy) => {
+    state.busy = busy;
+    document.querySelectorAll(".site-photo-controls button").forEach((button) => {
+      button.disabled = busy;
+    });
+  };
+
+  const changePhoto = async (entry, file) => {
+    if (!state.canManage || state.busy || !file) return;
+    setBusy(true);
+    toast(`Uploading the new photo for the ${entry.label}…`);
+    try {
+      const blob = await toJpegBlob(file);
+      const path = `${entry.slot}/${Date.now()}.jpg`;
+      const upload = await state.sb.storage
+        .from(BUCKET)
+        .upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+      if (upload.error) throw new Error(upload.error.message);
+
+      const imageUrl = `${PUBLIC_PREFIX}${path}`;
+      const previous = state.rows.get(entry.slot);
+      const saved = await state.sb
+        .from("site_images")
+        .upsert(
+          { slot: entry.slot, image_url: imageUrl, storage_path: path, updated_by: state.userId },
+          { onConflict: "slot" }
+        )
+        .select("slot");
+      if (saved.error || !saved.data || saved.data.length === 0) {
+        await removeFile(path);
+        throw new Error(saved.error ? saved.error.message : "You may not have permission to change photos.");
+      }
+
+      state.rows.set(entry.slot, { image_url: imageUrl, storage_path: path });
+      saveCache();
+      applySlot(entry);
+      renderControls();
+      if (previous && previous.storage_path && previous.storage_path !== path) {
+        await removeFile(previous.storage_path);
+      }
+      toast(`The ${entry.label} photo was updated on the website and the app.`);
+    } catch (error) {
+      toast(`Could not change the photo: ${error.message}`, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetPhoto = async (entry) => {
+    if (!state.canManage || state.busy) return;
+    const previous = state.rows.get(entry.slot);
+    if (!previous) return;
+    if (!window.confirm(`Go back to the original ${entry.label}?\n\nThe current photo will be removed from the website and the app.`)) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const removed = await state.sb.from("site_images").delete().eq("slot", entry.slot).select("slot");
+      if (removed.error || !removed.data || removed.data.length === 0) {
+        throw new Error(removed.error ? removed.error.message : "You may not have permission to change photos.");
+      }
+      state.rows.delete(entry.slot);
+      saveCache();
+      applySlot(entry);
+      renderControls();
+      await removeFile(previous.storage_path);
+      toast(`The ${entry.label} is back to the original.`);
+    } catch (error) {
+      toast(`Could not reset the photo: ${error.message}`, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const CAMERA_ICON =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+  const renderControls = () => {
+    document.querySelectorAll(".site-photo-controls").forEach((node) => node.remove());
+    if (!state.canManage) return;
+
+    SLOTS.forEach((entry) => {
+      const host = document.querySelector(entry.selector);
+      if (!host) return;
+
+      const wrap = document.createElement("div");
+      wrap.className = `site-photo-controls site-photo-controls--${entry.kind}`;
+
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif";
+      input.hidden = true;
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        input.value = "";
+        changePhoto(entry, file);
+      });
+
+      const change = document.createElement("button");
+      change.type = "button";
+      change.className = "site-photo-btn";
+      change.innerHTML = CAMERA_ICON;
+      change.appendChild(document.createTextNode("Change photo"));
+      change.setAttribute("aria-label", `Change the photo for the ${entry.label}`);
+      change.addEventListener("click", () => input.click());
+
+      wrap.appendChild(input);
+      wrap.appendChild(change);
+
+      if (state.rows.has(entry.slot)) {
+        const reset = document.createElement("button");
+        reset.type = "button";
+        reset.className = "site-photo-btn site-photo-btn--subtle";
+        reset.textContent = "Reset";
+        reset.setAttribute("aria-label", `Go back to the original ${entry.label}`);
+        reset.addEventListener("click", () => resetPhoto(entry));
+        wrap.appendChild(reset);
+      }
+
+      host.appendChild(wrap);
+    });
+  };
+
+  const enableLeaderControls = async () => {
+    if (!state.backendReady || !hasMemberSession()) return;
+    try {
+      await loadSupabaseJs();
+      state.sb = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+      const { data } = await state.sb.auth.getSession();
+      const session = data ? data.session : null;
+      if (!session || !session.user) return;
+      const profile = await state.sb
+        .from("profiles")
+        .select("role,status")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      const row = profile.data;
+      state.userId = session.user.id;
+      state.canManage = Boolean(
+        row && row.status === "approved" && (row.role === "leader" || row.role === "admin")
+      );
+      renderControls();
+    } catch (error) {
+      console.error("Photo controls unavailable:", error.message);
+    }
+  };
+
+  /* ---------- Start ---------- */
+
+  const init = async () => {
+    loadCache();
+    applyAll(); // photos remembered from the last visit, shown without waiting
+
+    try {
+      setRows(await fetchRows());
+      state.backendReady = true;
+      saveCache();
+      applyAll();
+    } catch (error) {
+      // Typically: supabase/003_site_images.sql has not been run yet. Defaults stay.
+      console.info("Home page photos are using the defaults:", error.message);
+      return;
+    }
+
+    enableLeaderControls();
+  };
+
+  init();
+})();

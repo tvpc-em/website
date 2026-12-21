@@ -4379,3 +4379,113 @@ body.subpage {
     padding: 0 10px 8px;
   }
 }
+
+/* ==========================================================================
+   Home page photos chosen by leaders (site-images.js)
+   ========================================================================== */
+
+/* A home page box with a chosen photo. A white wash keeps the text readable:
+   nearly solid behind the text on the left, fading to show the photo on the right. */
+.home-widget--photo {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.9) 42%,
+      rgba(255, 255, 255, 0.5) 100%
+    ),
+    var(--widget-photo);
+  background-size: cover;
+  background-position: center;
+}
+
+.site-photo-controls {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-photo-controls--hero {
+  right: 20px;
+  bottom: 24px;
+}
+
+.site-photo-controls--widget {
+  top: 12px;
+  right: 12px;
+}
+
+.site-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.site-photo-btn:hover {
+  background: var(--primary);
+}
+
+.site-photo-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.site-photo-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.site-photo-btn--subtle {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.site-photo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 1300;
+  max-width: min(92vw, 520px);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.site-photo-toast[hidden] {
+  display: none;
+}
+
+.site-photo-toast--error {
+  background: #b91c1c;
+}
+
+@media (max-width: 560px) {
+  .home-widget--photo {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.82)),
+      var(--widget-photo);
+  }
+
+  .site-photo-controls--hero {
+    right: 12px;
+    bottom: 76px;
+  }
+}
