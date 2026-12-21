@@ -4412,6 +4412,51 @@ body.subpage {
   bottom: 24px;
 }
 
+.site-photo-controls--hero-video {
+  right: 20px;
+  bottom: 64px;
+}
+
+.site-photo-controls--hero-focus {
+  right: 20px;
+  bottom: 104px;
+  gap: 4px;
+}
+
+.site-photo-seg-label {
+  padding: 0 4px 0 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 6px rgba(15, 23, 42, 0.8);
+}
+
+.site-photo-btn--seg[aria-pressed="true"] {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--primary);
+}
+
+/* Main background video: covers the photo and fades in once it is playing. */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* A tall (portrait) clip is cropped to a band on wide screens. By default keep the band
+     in the upper part of the frame, where faces usually are. Leaders can pick Top, Middle
+     or Bottom; site-images.js then sets this inline. */
+  object-position: 50% 22%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.hero-video.is-playing {
+  opacity: 1;
+}
+
 .site-photo-controls--widget {
   top: 12px;
   right: 12px;
@@ -4487,5 +4532,15 @@ body.subpage {
   .site-photo-controls--hero {
     right: 12px;
     bottom: 76px;
+  }
+
+  .site-photo-controls--hero-video {
+    right: 12px;
+    bottom: 116px;
+  }
+
+  .site-photo-controls--hero-focus {
+    right: 12px;
+    bottom: 156px;
   }
 }

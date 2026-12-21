@@ -2,11 +2,14 @@
    Living Way — Home page photos
    - Everyone sees the photos leaders have chosen for the main background and
      for each home page box. A place with no chosen photo keeps its default.
+   - The main background can also be a short video, which plays silently on a
+     loop over the photo. (Website only: the iPhone app keeps showing the photo.)
    - Approved Leaders and Pastors / Admins (signed in through members.html) get
      "Change photo" buttons on this page.
    Backed by `public.site_images` and the `site-images` storage bucket
-   (supabase/003_site_images.sql). The iPhone app uses the same table, so the
-   slot names here must match `SiteImageSlot` in the app.
+   (supabase/003_site_images.sql, plus 004_site_videos.sql for video). The
+   iPhone app uses the same table, so the photo slot names here must match
+   `SiteImageSlot` in the app; `home_hero_video` is used by the website only.
    ========================================================================== */
 
 (() => {
@@ -22,10 +25,22 @@
   const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
   const MAX_EDGE = 2400; // longest side, in pixels, of an uploaded photo
   const JPEG_QUALITY = 0.85;
+  const VIDEO_MAX_BYTES = 50 * 1024 * 1024; // matches the bucket limit in 004_site_videos.sql
   const PUBLIC_PREFIX = `${supabaseUrl}/storage/v1/object/public/${BUCKET}/`;
+
+  // Which part of the background video stays in view when it has to be cropped
+  // (for example a tall phone clip on a wide screen). The choice is saved as its own
+  // row in site_images, slot "home_hero_video_focus", whose link is not a real file:
+  // it ends in "focus/top", "focus/center" or "focus/bottom". Saving it this way
+  // needs no extra database column, and the iPhone app ignores the slot.
+  const FOCUS_SLOT = "home_hero_video_focus";
+  const FOCUS_POSITIONS = { top: "50% 22%", center: "50% 50%", bottom: "50% 80%" };
+  const FOCUS_LABELS = { top: "Top", center: "Middle", bottom: "Bottom" };
+  const DEFAULT_FOCUS = "top";
 
   const SLOTS = [
     { slot: "home_hero", selector: ".hero", target: ".hero-bg", kind: "hero", label: "main background" },
+    { slot: "home_hero_video", selector: ".hero", kind: "hero-video", media: "video", label: "main background video" },
     { slot: "home_about", selector: ".home-widget--about", kind: "widget", label: "About Us box" },
     { slot: "home_join", selector: ".home-widget--join", kind: "widget", label: "Join Us box" },
     { slot: "home_ministries", selector: ".home-widget--ministries", kind: "widget", label: "Our Ministries box" },
@@ -52,11 +67,70 @@
     url.startsWith(PUBLIC_PREFIX) &&
     /^[A-Za-z0-9_\-./]+$/.test(url.slice(PUBLIC_PREFIX.length));
 
+  // Visitors who asked their device for less motion, or to save data, get the photo only.
+  const prefersStillBackground = () => {
+    const lessMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = navigator.connection && navigator.connection.saveData;
+    return Boolean(lessMotion || saveData);
+  };
+
+  const currentFocus = () => {
+    const row = state.rows.get(FOCUS_SLOT);
+    const value = row ? row.image_url.slice(`${PUBLIC_PREFIX}focus/`.length) : "";
+    return row && Object.prototype.hasOwnProperty.call(FOCUS_POSITIONS, value) ? value : DEFAULT_FOCUS;
+  };
+
+  // The video sits on top of the background photo and fades in once it is playing,
+  // so the photo is what shows while it loads or if it cannot play.
+  const applyHeroVideo = (host, url) => {
+    const existing = host.querySelector(".hero-video");
+    if (!url || prefersStillBackground()) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing && existing.dataset.src === url) {
+      existing.style.objectPosition = FOCUS_POSITIONS[currentFocus()];
+      return;
+    }
+    if (existing) existing.remove();
+
+    const video = document.createElement("video");
+    video.className = "hero-video";
+    video.dataset.src = url;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.disablePictureInPicture = true;
+    video.tabIndex = -1;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("aria-hidden", "true");
+    video.addEventListener("playing", () => video.classList.add("is-playing"), { once: true });
+    video.addEventListener("error", () => video.remove());
+    video.style.objectPosition = FOCUS_POSITIONS[currentFocus()];
+    video.src = url;
+
+    const background = host.querySelector(".hero-bg");
+    if (background) background.after(video);
+    else host.prepend(video);
+
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+  };
+
   const applySlot = (entry) => {
     const host = document.querySelector(entry.selector);
     if (!host) return;
     const row = state.rows.get(entry.slot);
     const url = row && isOurImage(row.image_url) ? row.image_url : null;
+
+    if (entry.kind === "hero-video") {
+      applyHeroVideo(host, url);
+      return;
+    }
 
     const show = (ready) => {
       if (entry.kind === "hero") {
@@ -121,7 +195,7 @@
   /* ---------- Leader controls ---------- */
 
   let toastTimer = null;
-  const toast = (message, isError) => {
+  const toast = (message, isError, keepOpen) => {
     let node = document.getElementById("site-photo-toast");
     if (!node) {
       node = document.createElement("div");
@@ -135,6 +209,7 @@
     node.classList.toggle("site-photo-toast--error", Boolean(isError));
     node.hidden = false;
     window.clearTimeout(toastTimer);
+    if (keepOpen) return; // stays until the next message replaces it
     toastTimer = window.setTimeout(() => {
       node.hidden = true;
     }, isError ? 9000 : 4000);
@@ -202,6 +277,47 @@
     return blob;
   };
 
+  // Videos are uploaded as they are (a browser cannot shrink or convert them),
+  // so check the type, the size, and that this browser can actually play it.
+  const prepareVideo = async (file) => {
+    const name = (file.name || "").toLowerCase();
+    const isWebm = file.type === "video/webm" || name.endsWith(".webm");
+    const isMp4Family =
+      file.type === "video/mp4" || file.type === "video/quicktime" || /\.(mp4|m4v|mov)$/.test(name);
+    if (!isWebm && !isMp4Family) {
+      throw new Error("Please choose an MP4 video. A MOV recorded on an iPhone also works.");
+    }
+    if (file.size > VIDEO_MAX_BYTES) {
+      const megabytes = Math.round(file.size / (1024 * 1024));
+      throw new Error(`That video is ${megabytes} MB. Please use a shorter or smaller clip, under 50 MB.`);
+    }
+
+    await new Promise((resolve, reject) => {
+      const probe = document.createElement("video");
+      const objectUrl = URL.createObjectURL(file);
+      let settled = false;
+      const finish = (playable) => {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(objectUrl);
+        if (playable) resolve();
+        else reject(new Error("This browser can't play that video. Please save it as an MP4 (H.264) and try again."));
+      };
+      probe.preload = "metadata";
+      probe.muted = true;
+      probe.onloadedmetadata = () => finish(probe.videoWidth > 0);
+      probe.onerror = () => finish(false);
+      window.setTimeout(() => finish(false), 15000);
+      probe.src = objectUrl;
+    });
+
+    // iPhone MOV files hold the same kind of video as MP4, and browsers other than Safari
+    // only play them when they are served as MP4, so they are stored under that type.
+    return isWebm
+      ? { blob: file, extension: "webm", contentType: "video/webm" }
+      : { blob: file, extension: "mp4", contentType: "video/mp4" };
+  };
+
   const removeFile = async (path) => {
     if (!path) return;
     // Best effort: a leftover file is harmless, so a failure here is not shown.
@@ -221,15 +337,30 @@
 
   const changePhoto = async (entry, file) => {
     if (!state.canManage || state.busy || !file) return;
+    const isVideo = entry.media === "video";
     setBusy(true);
-    toast(`Uploading the new photo for the ${entry.label}…`);
+    toast(
+      isVideo
+        ? "Uploading the video. This can take a minute; please keep this page open…"
+        : `Uploading the new photo for the ${entry.label}…`,
+      false,
+      isVideo
+    );
     try {
-      const blob = await toJpegBlob(file);
-      const path = `${entry.slot}/${Date.now()}.jpg`;
+      const prepared = isVideo
+        ? await prepareVideo(file)
+        : { blob: await toJpegBlob(file), extension: "jpg", contentType: "image/jpeg" };
+      const path = `${entry.slot}/${Date.now()}.${prepared.extension}`;
       const upload = await state.sb.storage
         .from(BUCKET)
-        .upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
-      if (upload.error) throw new Error(upload.error.message);
+        .upload(path, prepared.blob, { contentType: prepared.contentType, cacheControl: "31536000", upsert: false });
+      if (upload.error) {
+        const setupHint =
+          isVideo && /mime|type|size|large|exceed/i.test(upload.error.message)
+            ? " Video uploads need supabase/004_site_videos.sql to be run in Supabase first."
+            : "";
+        throw new Error(upload.error.message + setupHint);
+      }
 
       const imageUrl = `${PUBLIC_PREFIX}${path}`;
       const previous = state.rows.get(entry.slot);
@@ -252,9 +383,13 @@
       if (previous && previous.storage_path && previous.storage_path !== path) {
         await removeFile(previous.storage_path);
       }
-      toast(`The ${entry.label} photo was updated on the website and the app.`);
+      toast(
+        isVideo
+          ? "The main background video is now live on the website."
+          : `The ${entry.label} photo was updated on the website and the app.`
+      );
     } catch (error) {
-      toast(`Could not change the photo: ${error.message}`, true);
+      toast(`Could not change the ${isVideo ? "video" : "photo"}: ${error.message}`, true);
     } finally {
       setBusy(false);
     }
@@ -264,9 +399,11 @@
     if (!state.canManage || state.busy) return;
     const previous = state.rows.get(entry.slot);
     if (!previous) return;
-    if (!window.confirm(`Go back to the original ${entry.label}?\n\nThe current photo will be removed from the website and the app.`)) {
-      return;
-    }
+    const isVideo = entry.media === "video";
+    const question = isVideo
+      ? "Remove the main background video?\n\nThe background photo will show instead."
+      : `Go back to the original ${entry.label}?\n\nThe current photo will be removed from the website and the app.`;
+    if (!window.confirm(question)) return;
     setBusy(true);
     try {
       const removed = await state.sb.from("site_images").delete().eq("slot", entry.slot).select("slot");
@@ -278,13 +415,67 @@
       applySlot(entry);
       renderControls();
       await removeFile(previous.storage_path);
-      toast(`The ${entry.label} is back to the original.`);
+      toast(isVideo ? "The main background video was removed." : `The ${entry.label} is back to the original.`);
     } catch (error) {
-      toast(`Could not reset the photo: ${error.message}`, true);
+      toast(`Could not ${isVideo ? "remove the video" : "reset the photo"}: ${error.message}`, true);
     } finally {
       setBusy(false);
     }
   };
+
+  const setVideoFocus = async (focus) => {
+    if (!state.canManage || state.busy || !FOCUS_POSITIONS[focus] || focus === currentFocus()) return;
+    setBusy(true);
+    try {
+      const imageUrl = `${PUBLIC_PREFIX}focus/${focus}`;
+      const saved = await state.sb
+        .from("site_images")
+        .upsert(
+          { slot: FOCUS_SLOT, image_url: imageUrl, storage_path: "", updated_by: state.userId },
+          { onConflict: "slot" }
+        )
+        .select("slot");
+      if (saved.error || !saved.data || saved.data.length === 0) {
+        throw new Error(saved.error ? saved.error.message : "You may not have permission to change this.");
+      }
+      state.rows.set(FOCUS_SLOT, { image_url: imageUrl, storage_path: "" });
+      saveCache();
+      applyAll();
+      renderControls();
+      toast(`The video now shows its ${FOCUS_LABELS[focus].toLowerCase()} part.`);
+    } catch (error) {
+      toast(`Could not change which part of the video shows: ${error.message}`, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const renderFocusControls = (host) => {
+    const wrap = document.createElement("div");
+    wrap.className = "site-photo-controls site-photo-controls--hero-focus";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Which part of the video to show");
+
+    const label = document.createElement("span");
+    label.className = "site-photo-seg-label";
+    label.textContent = "Show";
+    wrap.appendChild(label);
+
+    const active = currentFocus();
+    Object.keys(FOCUS_POSITIONS).forEach((focus) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "site-photo-btn site-photo-btn--seg";
+      button.textContent = FOCUS_LABELS[focus];
+      button.setAttribute("aria-pressed", String(focus === active));
+      button.addEventListener("click", () => setVideoFocus(focus));
+      wrap.appendChild(button);
+    });
+    host.appendChild(wrap);
+  };
+
+  const VIDEO_ICON =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
 
   const CAMERA_ICON =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
@@ -300,9 +491,14 @@
       const wrap = document.createElement("div");
       wrap.className = `site-photo-controls site-photo-controls--${entry.kind}`;
 
+      const isVideo = entry.media === "video";
+      const hasCustom = state.rows.has(entry.slot);
+
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif";
+      input.accept = isVideo
+        ? "video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm"
+        : "image/jpeg,image/png,image/webp,image/heic,image/heif";
       input.hidden = true;
       input.addEventListener("change", () => {
         const file = input.files && input.files[0];
@@ -313,25 +509,34 @@
       const change = document.createElement("button");
       change.type = "button";
       change.className = "site-photo-btn";
-      change.innerHTML = CAMERA_ICON;
-      change.appendChild(document.createTextNode("Change photo"));
-      change.setAttribute("aria-label", `Change the photo for the ${entry.label}`);
+      change.innerHTML = isVideo ? VIDEO_ICON : CAMERA_ICON;
+      change.appendChild(
+        document.createTextNode(isVideo ? (hasCustom ? "Change video" : "Use a video") : "Change photo")
+      );
+      change.setAttribute(
+        "aria-label",
+        isVideo ? "Choose a video for the main background" : `Change the photo for the ${entry.label}`
+      );
       change.addEventListener("click", () => input.click());
 
       wrap.appendChild(input);
       wrap.appendChild(change);
 
-      if (state.rows.has(entry.slot)) {
+      if (hasCustom) {
         const reset = document.createElement("button");
         reset.type = "button";
         reset.className = "site-photo-btn site-photo-btn--subtle";
-        reset.textContent = "Reset";
-        reset.setAttribute("aria-label", `Go back to the original ${entry.label}`);
+        reset.textContent = isVideo ? "Remove video" : "Reset";
+        reset.setAttribute(
+          "aria-label",
+          isVideo ? "Remove the main background video" : `Go back to the original ${entry.label}`
+        );
         reset.addEventListener("click", () => resetPhoto(entry));
         wrap.appendChild(reset);
       }
 
       host.appendChild(wrap);
+      if (isVideo && hasCustom) renderFocusControls(host);
     });
   };
 
