@@ -21,7 +21,6 @@
   const notice = byId("sermons-notice");
   const statusLine = byId("sermons-status");
   const listEl = byId("sermon-list");
-  const signinNote = byId("sermons-signin-note");
 
   const player = byId("sermon-player");
   const playerFrame = byId("sermon-player-frame");
@@ -246,7 +245,6 @@
 
   const render = () => {
     addBtn.hidden = !state.canManage;
-    signinNote.hidden = state.signedIn;
 
     // Keep the current video if it still exists; otherwise show the newest one.
     const stillThere = state.sermons.find((s) => s.id === state.activeId && youTubeId(s.video_url));
