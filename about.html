@@ -209,7 +209,8 @@
             <span class="section-eyebrow">Leadership</span>
             <h2 class="content-heading" id="our-leaders-heading">Our Leaders</h2>
 
-            <div class="leaders-groups">
+            <p class="sermons-notice" id="leaders-notice" role="status" aria-live="polite" hidden></p>
+            <div class="leaders-groups" id="leaders-groups">
               <div class="leaders-group">
                 <div class="leaders-group-header">
                   <h3 class="leaders-group-title">Active Elder</h3>
@@ -280,6 +281,7 @@
                 </ul>
               </div>
             </div>
+            <button type="button" class="btn btn-outline-primary leaders-add-list" id="leaders-add-list" hidden>+ Add a new list</button>
           </div>
         </div>
       </section>
@@ -315,6 +317,70 @@
     </div>
   </footer>
 
+  <div class="modal" id="person-modal" role="dialog" aria-modal="true" aria-labelledby="person-modal-title" hidden>
+    <div class="modal-backdrop" data-leader-modal-close></div>
+    <div class="modal-dialog">
+      <button type="button" class="icon-close modal-close" data-leader-modal-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <div class="modal-header">
+        <h2 class="modal-title" id="person-modal-title">Add Person</h2>
+        <p class="modal-subtitle">These details are shown to everyone on the public website.</p>
+      </div>
+      <form id="person-form" class="modal-form" novalidate>
+        <input type="hidden" id="person-id" value="" />
+        <div class="form-field">
+          <label for="person-name">Name</label>
+          <input type="text" id="person-name" maxlength="100" autocomplete="off" required />
+        </div>
+        <div class="form-field">
+          <label for="person-role">Role (optional)</label>
+          <input type="text" id="person-role" maxlength="60" autocomplete="off" placeholder="e.g. Leader, Vocals, Guitar" />
+        </div>
+        <div class="form-field">
+          <label for="person-email">Email (optional)</label>
+          <input type="email" id="person-email" maxlength="200" autocomplete="off" />
+        </div>
+        <div class="form-field">
+          <label for="person-list">List</label>
+          <select id="person-list"></select>
+        </div>
+        <p id="person-form-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full" id="person-submit-btn">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="list-modal" role="dialog" aria-modal="true" aria-labelledby="list-modal-title" hidden>
+    <div class="modal-backdrop" data-leader-modal-close></div>
+    <div class="modal-dialog">
+      <button type="button" class="icon-close modal-close" data-leader-modal-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <div class="modal-header">
+        <h2 class="modal-title" id="list-modal-title">Add List</h2>
+        <p class="modal-subtitle">For example: Praise Team, Small Group Leaders, or Media Team.</p>
+      </div>
+      <form id="list-form" class="modal-form" novalidate>
+        <input type="hidden" id="list-id" value="" />
+        <div class="form-field">
+          <label for="list-title">List Title</label>
+          <input type="text" id="list-title" maxlength="80" autocomplete="off" required />
+        </div>
+        <p id="list-form-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full" id="list-submit-btn">Save</button>
+      </form>
+    </div>
+  </div>
+
   <script src="script.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="leaders.js"></script>
 </body>
 </html>
