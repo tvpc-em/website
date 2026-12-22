@@ -99,7 +99,70 @@
       </div>
     </section>
 
-    <section class="page-canvas" aria-label="Events Content"></section>
+    <div class="page-canvas">
+      <section class="content-section content-section--white" aria-label="Calendar">
+        <div class="container">
+          <p class="sermons-notice" id="events-notice" role="status" aria-live="polite" hidden></p>
+
+          <div class="events-top">
+            <div class="events-filter">
+              <label for="events-filter">Find an event</label>
+              <div class="events-filter-row">
+                <input type="search" id="events-filter" placeholder="Type words from the title, e.g. potluck" autocomplete="off" />
+                <button type="button" class="btn-link-subtle" id="events-filter-clear" hidden>Clear</button>
+              </div>
+            </div>
+            <div class="events-tools" id="events-tools" hidden>
+              <button type="button" class="btn btn-primary btn-sm" id="event-add-btn">+ Add Event</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" id="event-import-btn">Import Events</button>
+            </div>
+          </div>
+
+          <div class="cal-card">
+            <div class="cal-bar">
+              <div class="cal-nav">
+                <button type="button" class="leader-move-btn" id="cal-prev" aria-label="Previous month"><span aria-hidden="true">&lsaquo;</span></button>
+                <h2 class="cal-range" id="cal-range" aria-live="polite">Calendar</h2>
+                <button type="button" class="leader-move-btn" id="cal-next" aria-label="Next month"><span aria-hidden="true">&rsaquo;</span></button>
+                <button type="button" class="btn-link-subtle" id="cal-today">Today</button>
+              </div>
+              <div class="cal-views">
+                <div class="cal-seg" role="group" aria-label="Months to show in each row">
+                  <button type="button" data-columns="1" aria-pressed="true">1 month</button>
+                  <button type="button" data-columns="2" aria-pressed="false">2 months</button>
+                  <button type="button" data-columns="3" aria-pressed="false">3 months</button>
+                </div>
+                <button type="button" class="cal-year-btn" id="cal-year" aria-pressed="false">Whole year</button>
+              </div>
+            </div>
+            <div class="cal-months cal-months--1" id="event-calendar"></div>
+            <ul class="cal-legend" id="cal-legend" aria-label="Event types"></ul>
+          </div>
+
+          <div class="day-panel" id="day-panel" hidden>
+            <div class="day-panel-head">
+              <div>
+                <h2 class="day-panel-title" id="day-panel-title"></h2>
+                <p class="day-panel-count" id="day-panel-count"></p>
+              </div>
+              <div class="day-panel-tools">
+                <button type="button" class="btn btn-primary btn-sm" id="day-panel-add" hidden>+ Add Event</button>
+                <button type="button" class="btn-link-subtle" id="day-panel-close">Close</button>
+              </div>
+            </div>
+            <ul class="event-rows" id="day-panel-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section content-section--soft" aria-labelledby="upcoming-heading">
+        <div class="container">
+          <h2 class="content-heading" id="upcoming-heading">Upcoming Events</h2>
+          <p class="sermons-status" id="events-status" role="status">Loading events&hellip;</p>
+          <ul class="event-rows" id="events-list"></ul>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer site-footer--minimal">
@@ -132,5 +195,7 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="events.js"></script>
 </body>
 </html>

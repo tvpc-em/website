@@ -331,4 +331,15 @@
       if (opening) directionsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   }
+
+  /* ------------------------------------------------------------------------
+     7. USAGE COUNTING
+     usage.js counts page views for the statistics page (stats.html). Loaded
+     last so it never slows down the page.
+     ------------------------------------------------------------------------ */
+  window.addEventListener("load", () => {
+    const usage = document.createElement("script");
+    usage.src = "usage.js";
+    document.head.appendChild(usage);
+  });
 })();

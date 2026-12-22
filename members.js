@@ -371,6 +371,9 @@
       return;
     }
 
+    // Counts this sign-in for the statistics page (usage.js); does nothing if already counted.
+    if (window.LivingWay && window.LivingWay.recordLogin) window.LivingWay.recordLogin();
+
     const userId = state.session.user.id;
     const { data: profile, error: profileErr } = await state.sb
       .from("profiles")
