@@ -4677,8 +4677,9 @@ body.subpage {
     padding-top: calc(var(--header-height) + 100vw / var(--hero-video-ratio, 1.7778) + 12px);
   }
 
-  .hero--wide-video .hero-bg,
-  .hero--wide-video .hero-overlay {
+  /* Hide the photo behind the video. The dark tint (.hero-overlay) stays on, so the video
+     looks the same as it does in landscape. */
+  .hero--wide-video .hero-bg {
     opacity: 0;
   }
 
