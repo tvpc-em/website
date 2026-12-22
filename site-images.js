@@ -86,6 +86,7 @@
     const existing = host.querySelector(".hero-video");
     if (!url || prefersStillBackground()) {
       if (existing) existing.remove();
+      host.classList.remove("hero--wide-video");
       return;
     }
     if (existing && existing.dataset.src === url) {
@@ -93,6 +94,7 @@
       return;
     }
     if (existing) existing.remove();
+    host.classList.remove("hero--wide-video");
 
     const video = document.createElement("video");
     video.className = "hero-video";
@@ -108,8 +110,23 @@
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
     video.setAttribute("aria-hidden", "true");
-    video.addEventListener("playing", () => video.classList.add("is-playing"), { once: true });
-    video.addEventListener("error", () => video.remove());
+    video.addEventListener(
+      "playing",
+      () => {
+        video.classList.add("is-playing");
+        // A wide clip would lose both sides on an upright phone, so styles.css shows it
+        // whole there, above the heading, instead of cropping it to fill the screen.
+        if (video.videoWidth > video.videoHeight) {
+          host.style.setProperty("--hero-video-ratio", String(video.videoWidth / video.videoHeight));
+          host.classList.add("hero--wide-video");
+        }
+      },
+      { once: true }
+    );
+    video.addEventListener("error", () => {
+      video.remove();
+      host.classList.remove("hero--wide-video");
+    });
     video.style.objectPosition = FOCUS_POSITIONS[currentFocus()];
     video.src = url;
 

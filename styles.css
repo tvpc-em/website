@@ -4668,3 +4668,46 @@ body.subpage {
     bottom: 156px;
   }
 }
+
+/* A wide background video on an upright phone or tablet: show the whole clip across the
+   top, with the heading and buttons below it, rather than cropping off both sides.
+   site-images.js adds .hero--wide-video once such a clip is playing. */
+@media (max-aspect-ratio: 4/5) {
+  .hero {
+    transition: padding-top 600ms ease;
+  }
+
+  .hero--wide-video {
+    padding-top: calc(var(--header-height) + 100vw / var(--hero-video-ratio, 1.7778) + 12px);
+  }
+
+  .hero--wide-video .hero-bg,
+  .hero--wide-video .hero-overlay {
+    opacity: 0;
+  }
+
+  .hero--wide-video .hero-video {
+    inset: var(--header-height) 0 auto;
+    height: auto;
+    aspect-ratio: var(--hero-video-ratio, 1.7778);
+    -webkit-mask-image: linear-gradient(#000 84%, transparent);
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+
+  .hero--wide-video .hero-verse {
+    margin-top: 18px;
+    padding-top: 18px;
+  }
+
+  .hero--wide-video .hero-actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  /* Room for the leader buttons, so they do not cover Watch and Join Us. */
+  .hero--wide-video:has(.site-photo-controls) {
+    padding-bottom: 200px;
+  }
+}
