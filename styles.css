@@ -4504,19 +4504,99 @@ body.subpage {
    Home page photos chosen by leaders (site-images.js)
    ========================================================================== */
 
-/* A home page box with a chosen photo. A white wash keeps the text readable:
-   nearly solid behind the text on the left, fading to show the photo on the right. */
+/* A home page box with a chosen photo: the whole photo on the right, blending into white
+   beside the text. site-images.js sets --photo-ratio (width / height). */
 .home-widget--photo {
-  background-image:
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.9) 42%,
-      rgba(255, 255, 255, 0.5) 100%
-    ),
-    var(--widget-photo);
+  --box-x: 52px;
+  --box-y: 48px;
+  --photo-h: 480px;
+  --photo-w: min(62%, calc(var(--photo-h) * var(--photo-ratio, 1.333)));
+}
+
+.home-widget--tall-photo {
+  --photo-h: 600px;
+}
+
+.home-widget-photo {
   background-size: cover;
   background-position: center;
+}
+
+@media (min-width: 921px) {
+  .home-widget--photo .home-widget-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    min-height: calc(var(--photo-h) - 2 * var(--box-y));
+  }
+
+  .home-widget--photo .home-widget-body {
+    flex: none;
+    max-width: calc(100% - var(--photo-w) + 24px);
+  }
+
+  .home-widget-photo {
+    position: absolute;
+    z-index: -1;
+    top: calc(-1 * var(--box-y));
+    bottom: calc(-1 * var(--box-y));
+    right: calc(-1 * var(--box-x));
+    width: var(--photo-w);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%);
+    mask-image: linear-gradient(90deg, transparent, #000 14%);
+  }
+
+  /* The Sunday schedule sits under the photo in this box. */
+  .home-widget--join .home-widget-photo {
+    bottom: 0;
+  }
+}
+
+/* Narrow screens: the photo goes above the text, edge to edge. */
+@media (max-width: 920px) {
+  .home-widget-photo {
+    width: calc(100% + 2 * var(--box-x));
+    max-height: 560px;
+    margin: calc(-1 * var(--box-y)) calc(-1 * var(--box-x)) 0;
+    aspect-ratio: var(--photo-ratio, 1.333);
+  }
+}
+
+@media (max-width: 640px) {
+  .home-widget--photo {
+    --box-x: 20px;
+    --box-y: 26px;
+  }
+}
+
+/* A photo behind a page's title. The shading keeps the white title readable. */
+.page-title-band[data-title-photo] {
+  position: relative;
+}
+
+.page-title-band--photo {
+  min-height: clamp(300px, 40vw, 520px);
+  padding: 72px 0 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-bottom: 0;
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.2) 45%, rgba(15, 23, 42, 0.84) 100%),
+    var(--title-photo);
+  background-size: cover;
+  background-position: center var(--title-photo-y, 35%);
+}
+
+.page-title-band--photo .page-title {
+  color: #ffffff;
+  text-shadow: 0 2px 20px rgba(15, 23, 42, 0.6);
+}
+
+.page-title-band--photo .page-title-accent {
+  background-color: #ffffff;
 }
 
 .site-photo-controls {
@@ -4577,9 +4657,16 @@ body.subpage {
   opacity: 1;
 }
 
-.site-photo-controls--widget {
+.site-photo-controls--widget,
+.site-photo-controls--title {
   top: 12px;
   right: 12px;
+}
+
+.site-photo-controls--title {
+  left: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .site-photo-btn {
@@ -4643,12 +4730,6 @@ body.subpage {
 }
 
 @media (max-width: 560px) {
-  .home-widget--photo {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.82)),
-      var(--widget-photo);
-  }
-
   .site-photo-controls--hero {
     right: 12px;
     bottom: 76px;

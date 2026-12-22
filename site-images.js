@@ -1,9 +1,11 @@
 /* ==========================================================================
-   Living Way — Home page photos
+   Living Way — Home page and page title photos
    - Everyone sees the photos leaders have chosen for the main background and
      for each home page box. A place with no chosen photo keeps its default.
    - The main background can also be a short video, which plays silently on a
      loop over the photo. (Website only: the iPhone app keeps showing the photo.)
+   - The page each box links to shows the same photo behind its title, unless
+     leaders choose a different one there, or hide it. (Website only.)
    - Approved Leaders and Pastors / Admins (signed in through members.html) get
      "Change photo" buttons on this page.
    Backed by `public.site_images` and the `site-images` storage bucket
@@ -46,8 +48,22 @@
     { slot: "home_ministries", selector: ".home-widget--ministries", kind: "widget", label: "Our Ministries box" },
     { slot: "home_events", selector: ".home-widget--events", kind: "widget", label: "Events box" },
     { slot: "home_contact", selector: ".home-widget--contact", kind: "widget", label: "Contact box" },
+    ...["about", "join", "ministries", "events", "contact"].map((page) => ({
+      slot: `page_${page}`,
+      inherit: `home_${page}`, // the home page box whose photo is used until this page has its own
+      viewSlot: `page_${page}_view`,
+      selector: `[data-title-photo="${page}"]`,
+      kind: "title",
+      label: "page title",
+    })),
   ].filter((entry) => document.querySelector(entry.selector));
   if (SLOTS.length === 0) return;
+
+  // How a title photo is shown is saved like the video choice above: a row whose link ends
+  // in "view/35" (which part shows: 0 = top of the photo, 100 = bottom) or "view/hidden".
+  const VIEW_PREFIX = `${PUBLIC_PREFIX}view/`;
+  const DEFAULT_VIEW = 35;
+  const VIEW_STEP = 7;
 
   const state = {
     rows: new Map(), // slot -> { image_url, storage_path }
@@ -138,26 +154,64 @@
     if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
   };
 
+  // Returns { hidden, y } for a page title photo.
+  const titleView = (entry) => {
+    const row = state.rows.get(entry.viewSlot);
+    const value = row && row.image_url.startsWith(VIEW_PREFIX) ? row.image_url.slice(VIEW_PREFIX.length) : "";
+    return { hidden: value === "hidden", y: /^\d{1,3}$/.test(value) ? Math.min(100, Number(value)) : DEFAULT_VIEW };
+  };
+
+  const photoUrl = (entry) => {
+    if (entry.kind === "title" && titleView(entry).hidden) return null;
+    const row = state.rows.get(entry.slot) || (entry.inherit && state.rows.get(entry.inherit));
+    return row && isOurImage(row.image_url) ? row.image_url : null;
+  };
+
+  // The photo in a home page box is its own layer: beside the text on wide screens, above it
+  // on phones. The box is sized from the photo's shape so that the whole photo shows.
+  const showBoxPhoto = (host, url, photo) => {
+    let layer = host.querySelector(".home-widget-photo");
+    host.classList.toggle("home-widget--photo", Boolean(url));
+    host.classList.toggle("home-widget--tall-photo", Boolean(url) && photo.naturalWidth < photo.naturalHeight);
+    if (!url) {
+      if (layer) layer.remove();
+      return;
+    }
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = "home-widget-photo";
+      layer.setAttribute("aria-hidden", "true");
+      host.querySelector(".home-widget-inner").prepend(layer);
+    }
+    layer.style.backgroundImage = `url("${url}")`;
+    host.style.setProperty("--photo-ratio", String(photo.naturalWidth / photo.naturalHeight));
+  };
+
+  const showTitlePhoto = (entry, host, url) => {
+    host.classList.toggle("page-title-band--photo", Boolean(url));
+    if (url) {
+      host.style.setProperty("--title-photo", `url("${url}")`);
+      host.style.setProperty("--title-photo-y", `${titleView(entry).y}%`);
+    } else host.style.removeProperty("--title-photo");
+  };
+
   const applySlot = (entry) => {
     const host = document.querySelector(entry.selector);
     if (!host) return;
-    const row = state.rows.get(entry.slot);
-    const url = row && isOurImage(row.image_url) ? row.image_url : null;
+    const url = photoUrl(entry);
 
     if (entry.kind === "hero-video") {
       applyHeroVideo(host, url);
       return;
     }
 
+    const probe = new Image();
     const show = (ready) => {
       if (entry.kind === "hero") {
         const bg = host.querySelector(entry.target);
         if (bg) bg.style.backgroundImage = ready ? `url("${url}")` : "";
-      } else {
-        host.classList.toggle("home-widget--photo", ready);
-        if (ready) host.style.setProperty("--widget-photo", `url("${url}")`);
-        else host.style.removeProperty("--widget-photo");
-      }
+      } else if (entry.kind === "title") showTitlePhoto(entry, host, ready ? url : null);
+      else showBoxPhoto(host, ready ? url : null, probe);
     };
 
     if (!url) {
@@ -165,10 +219,8 @@
       return;
     }
     // Swap only once the photo has loaded, so the default stays visible until then.
-    const probe = new Image();
     probe.onload = () => {
-      const current = state.rows.get(entry.slot);
-      if (current && current.image_url === url) show(true);
+      if (photoUrl(entry) === url) show(true);
     };
     probe.src = url;
   };
@@ -394,6 +446,10 @@
       }
 
       state.rows.set(entry.slot, { image_url: imageUrl, storage_path: path });
+      if (entry.kind === "title" && (await saveTitleView(entry, String(DEFAULT_VIEW)))) {
+        // A new photo starts out visible, at the usual position.
+        state.rows.set(entry.viewSlot, { image_url: `${VIEW_PREFIX}${DEFAULT_VIEW}`, storage_path: "" });
+      }
       saveCache();
       applySlot(entry);
       renderControls();
@@ -403,7 +459,7 @@
       toast(
         isVideo
           ? "The main background video is now live on the website."
-          : `The ${entry.label} photo was updated on the website and the app.`
+          : `The ${entry.label} photo was updated${entry.kind === "hero" ? " on the website and the app" : ""}.`
       );
     } catch (error) {
       toast(`Could not change the ${isVideo ? "video" : "photo"}: ${error.message}`, true);
@@ -419,6 +475,8 @@
     const isVideo = entry.media === "video";
     const question = isVideo
       ? "Remove the main background video?\n\nThe background photo will show instead."
+      : entry.kind === "title"
+      ? "Remove this page's own photo?\n\nThe photo from its box on the home page will show instead, if there is one."
       : `Go back to the original ${entry.label}?\n\nThe current photo will be removed from the website and the app.`;
     if (!window.confirm(question)) return;
     setBusy(true);
@@ -437,6 +495,76 @@
       toast(`Could not ${isVideo ? "remove the video" : "reset the photo"}: ${error.message}`, true);
     } finally {
       setBusy(false);
+    }
+  };
+
+  /* ----- Page title photo: move it up or down, or hide it ----- */
+
+  const saveTitleView = async (entry, value) => {
+    const imageUrl = `${VIEW_PREFIX}${value}`;
+    try {
+      const saved = await state.sb
+        .from("site_images")
+        .upsert(
+          { slot: entry.viewSlot, image_url: imageUrl, storage_path: "", updated_by: state.userId },
+          { onConflict: "slot" }
+        )
+        .select("slot");
+      if (saved.error || !saved.data || saved.data.length === 0) {
+        throw new Error(saved.error ? saved.error.message : "You may not have permission to change this.");
+      }
+      saveCache();
+      return true;
+    } catch (error) {
+      toast(`Could not save the change: ${error.message}`, true);
+      return false;
+    }
+  };
+
+  let moveTimer = null;
+  const moveTitlePhoto = (entry, amount) => {
+    if (!state.canManage || state.busy) return;
+    const y = Math.max(0, Math.min(100, titleView(entry).y + amount));
+    state.rows.set(entry.viewSlot, { image_url: `${VIEW_PREFIX}${y}`, storage_path: "" });
+    showTitlePhoto(entry, document.querySelector(entry.selector), photoUrl(entry));
+    // Shown at once; saved when the leader stops pressing.
+    window.clearTimeout(moveTimer);
+    moveTimer = window.setTimeout(async () => {
+      if (await saveTitleView(entry, y)) toast("The photo's position was saved.");
+    }, 700);
+  };
+
+  const setTitleHidden = async (entry, hidden) => {
+    if (!state.canManage || state.busy) return;
+    window.clearTimeout(moveTimer);
+    setBusy(true);
+    const value = hidden ? "hidden" : String(DEFAULT_VIEW);
+    if (await saveTitleView(entry, value)) {
+      state.rows.set(entry.viewSlot, { image_url: `${VIEW_PREFIX}${value}`, storage_path: "" });
+      saveCache();
+      applySlot(entry);
+      renderControls();
+      toast(hidden ? "The photo behind this title is hidden." : "The photo is showing again.");
+    }
+    setBusy(false);
+  };
+
+  const addTitleButtons = (entry, wrap) => {
+    const add = (text, label, onClick) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "site-photo-btn site-photo-btn--subtle";
+      button.textContent = text;
+      button.setAttribute("aria-label", label);
+      button.addEventListener("click", onClick);
+      wrap.appendChild(button);
+    };
+    if (photoUrl(entry)) {
+      add("Move ↑", "Move the photo up", () => moveTitlePhoto(entry, VIEW_STEP));
+      add("Move ↓", "Move the photo down", () => moveTitlePhoto(entry, -VIEW_STEP));
+      add("Hide", "Hide the photo behind this page title", () => setTitleHidden(entry, true));
+    } else if (titleView(entry).hidden) {
+      add("Show photo", "Show the photo behind this page title", () => setTitleHidden(entry, false));
     }
   };
 
@@ -543,7 +671,7 @@
         const reset = document.createElement("button");
         reset.type = "button";
         reset.className = "site-photo-btn site-photo-btn--subtle";
-        reset.textContent = isVideo ? "Remove video" : "Reset";
+        reset.textContent = isVideo ? "Remove video" : entry.kind === "title" ? "Use home page photo" : "Reset";
         reset.setAttribute(
           "aria-label",
           isVideo ? "Remove the main background video" : `Go back to the original ${entry.label}`
@@ -552,6 +680,7 @@
         wrap.appendChild(reset);
       }
 
+      if (entry.kind === "title") addTitleButtons(entry, wrap);
       host.appendChild(wrap);
       if (isVideo && hasCustom) renderFocusControls(host);
     });
