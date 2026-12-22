@@ -1984,7 +1984,7 @@ body.subpage {
 .join-schedule-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  text-align: center;
   table-layout: fixed;
 }
 
@@ -2017,12 +2017,6 @@ body.subpage {
   color: var(--text-heading);
   letter-spacing: -0.015em;
   line-height: 1.3;
-}
-
-.join-schedule-emoji {
-  font-size: 0.95rem;
-  line-height: 1.25;
-  flex-shrink: 0;
 }
 
 .join-schedule-th-sub {
@@ -2659,24 +2653,8 @@ body.subpage {
 
 .service-col-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.service-col-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: var(--col-bg);
-  border: 1px solid var(--col-border);
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
-  line-height: 1;
-  flex-shrink: 0;
+  margin-bottom: 14px;
 }
 
 .service-col-age {
@@ -2689,6 +2667,11 @@ body.subpage {
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.service-col-title,
+.service-col-location {
+  text-align: center;
 }
 
 .service-col-title {
@@ -4014,6 +3997,11 @@ body.subpage {
     display: flex;
     flex-direction: column;
     margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .join-schedule-mobile-head .join-schedule-th-title {
+    display: block;
   }
 
   .service-columns {
