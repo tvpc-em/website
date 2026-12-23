@@ -508,9 +508,27 @@
     });
   };
 
+  // The songs whose forms hold something that is not saved, with what is on the page for each.
+  const unsavedSongs = () => {
+    const tidy = (text) => (text || "").replace(/\r\n/g, "\n").trim();
+    const unsaved = new Map();
+    byId("praise-songs").querySelectorAll("[data-song-id]").forEach((node) => {
+      const form = node.querySelector("form");
+      const song = data.songs.find((entry) => entry.id === node.dataset.songId);
+      if (form && song && ["title", "artist", "song_key", "notes"].some((name) => tidy(form.elements[name].value) !== tidy(song[name]))) {
+        unsaved.set(song.id, node);
+      }
+    });
+    return unsaved;
+  };
+
+  // Redraws the list, except the songs with unsaved changes, which stay as they are.
   const renderSongs = (openId) => {
+    const unsaved = unsavedSongs();
     const words = byId("praise-search").value.trim().toLowerCase();
-    const shown = data.songs.filter((song) => `${song.title} ${song.artist}`.toLowerCase().includes(words));
+    const shown = data.songs.filter(
+      (song) => unsaved.has(song.id) || `${song.title} ${song.artist}`.toLowerCase().includes(words)
+    );
     const box = byId("praise-songs");
     if (!shown.length) {
       box.replaceChildren(el("p", "stats-empty", data.songs.length ? "No songs match." : "No songs yet."));
@@ -518,8 +536,10 @@
     }
     box.replaceChildren(
       ...shown.map((song) => {
+        if (unsaved.has(song.id)) return unsaved.get(song.id);
         const details = [song.artist, song.song_key && `Key of ${song.song_key}`, lastUsed(song)].filter(Boolean).join(" • ");
         const { node, body } = item("praise-song", song.title, details);
+        node.dataset.songId = song.id;
         const fileBox = el("div", "praise-item-body");
         // Built when first opened, so a long library stays quick.
         const build = () => {

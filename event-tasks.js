@@ -43,6 +43,8 @@
     let tasks = [];
     let people = [];
     let busy = false;
+    let openTask = null; // the task in the form, or null for a new one
+    let formHasChanges = () => false;
 
     const heading = el("h2", "event-subheading", "Task list");
     const summary = el("p", "stats-note");
@@ -177,12 +179,19 @@
     };
 
     const closeForm = () => {
+      openTask = null;
+      formHasChanges = () => false;
       formBox.replaceChildren(
         ...(canManage ? [button("btn btn-outline-primary btn-sm", "+ Add Task", () => openForm(null))] : [])
       );
     };
 
     const openForm = (task) => {
+      if (formHasChanges()) {
+        const name = openTask ? `Task ${openTask.task_number}` : "The new task";
+        if (!window.confirm(`${name} has changes that are not saved. Leave them behind?`)) return;
+      }
+      openTask = task;
       say("");
       const form = el("form", "praise-form task-form");
       form.noValidate = true;
@@ -285,9 +294,41 @@
       buttons.append(save, button("btn btn-outline-primary btn-sm", "Cancel", closeForm));
       form.append(buttons);
 
+      const typed = () =>
+        JSON.stringify([
+          description.value, due.value, status.value, note.value,
+          assigned.map((entry) => [entry.memberId, entry.name, entry === lead]),
+        ]);
+      const asOpened = typed();
+      formHasChanges = () => typed() !== asOpened;
+
+      // Someone may have updated the status or note since this form was opened. What was not
+      // changed here takes the newer value; what both changed is only replaced on a second Save.
+      // The app does the same (EventTask.takeNewer).
+      const inputs = { status, note };
+      const known = task && { status: task.status, note: task.note };
+      const takeNewer = async () => {
+        const [latest] = check(await sb.from("event_tasks").select("status, note").eq("id", task.id));
+        if (!latest) throw new Error("This task has been deleted, so it can't be saved.");
+        let clash = false;
+        Object.entries(inputs).forEach(([name, input]) => {
+          const mine = input.value.trim();
+          if (mine === known[name].trim()) input.value = latest[name];
+          else if (latest[name] !== known[name] && latest[name].trim() !== mine) clash = true;
+          known[name] = latest[name];
+        });
+        if (clash) {
+          const theirNote = latest.note ? `the note "${latest.note}"` : "no note";
+          throw new Error(
+            `Someone else updated this task while you had it open. It now has the status ${STATUSES[latest.status]} and ${theirNote}. Press Save again to replace that with what is in the form.`
+          );
+        }
+      };
+
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         run(async () => {
+          if (task) await takeNewer();
           if (canManage) {
             const values = {
               id: task ? task.id : crypto.randomUUID(),
@@ -326,7 +367,7 @@
       if (busy || !window.confirm(`Delete task ${task.task_number}, "${task.description}"?`)) return;
       run(async () => {
         if (!check(await sb.from("event_tasks").delete().eq("id", task.id).select("id")).length) throw { code: "42501" };
-        closeForm();
+        if (openTask && openTask.id === task.id) closeForm(); // a form open for another task stays
         await load();
         return "Deleted.";
       });
