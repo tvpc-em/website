@@ -17,7 +17,7 @@
   const PAGE_NAMES = {
     web: {
       home: "Home", about: "About Us", "our-pastor": "Our Pastor", "our-ministries": "Our Ministries",
-      "join-us": "Join Us", events: "Events", event: "Event details", contact: "Contact", members: "Members / Sign In", sunday: "Sunday Planner",
+      "join-us": "Join Us", events: "Events", event: "Event details", contact: "Contact", members: "Members / Sign In", sunday: "Sunday Planner", praise: "Praise Team",
       sermons: "Sermons", "worship-media": "Worship & Media", "small-groups": "Small Groups", cya: "CYA",
       "generations-together": "Generations Together", "reaching-out": "Reaching Out",
       fellowship: "Fellowship", "care-prayer": "Care & Prayer", other: "Other",

@@ -22,45 +22,12 @@
   const uploadInput = byId("sunday-upload");
   const linkForm = byId("sunday-link-form");
 
-  const BUCKET = "member-files";
-  const MAX_BYTES = 50 * 1024 * 1024;
+  const files = window.LivingWayFiles; // member-files.js
   const WEEKS_BACK = 4;
   const WEEKS_AHEAD = 12;
   const FIELDS = [
     "sermon_title", "preacher", "verses", "sermon_description", "service_time", "service_place", "service_note",
   ];
-
-  // Accepted endings and the type each is stored as. The same list is in the app
-  // (MemberFileRules in SundayPlan.swift); keep the two in step.
-  const OTHER = "application/octet-stream";
-  const TYPES = {
-    pdf: "application/pdf",
-    ppt: "application/vnd.ms-powerpoint",
-    pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    key: OTHER,
-    doc: "application/msword",
-    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    pages: OTHER,
-    xls: "application/vnd.ms-excel",
-    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    numbers: OTHER,
-    txt: "text/plain",
-    rtf: "application/rtf",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    png: "image/png",
-    heic: "image/heic",
-    webp: "image/webp",
-    mp3: "audio/mpeg",
-    m4a: "audio/mp4",
-    mp4: "video/mp4",
-    mov: "video/quicktime",
-    zip: "application/zip",
-    pro: OTHER,
-    pro6: OTHER,
-    probundle: OTHER,
-    proplaylist: OTHER,
-  };
 
   let sb = null;
   let shownDate = ""; // the Sunday on the page
@@ -103,10 +70,6 @@
     return error.message || "Something went wrong. Please try again.";
   };
 
-  const extension = (name) => (name.includes(".") ? name.split(".").pop().toLowerCase() : "");
-  const sizeText = (bytes) =>
-    bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-
   // Days are plain "YYYY-MM-DD" text, counted at noon UTC so no time zone can shift them.
   const addDays = (day, count) => {
     const date = new Date(`${day}T12:00:00Z`);
@@ -142,16 +105,16 @@
   };
 
   const loadSunday = async (day) => {
-    const [plan, files] = await Promise.all([
+    const [plan, list] = await Promise.all([
       sb.from("sunday_plans").select("*").eq("service_date", day).maybeSingle(),
       sb.from("sunday_files").select("*").eq("service_date", day).order("created_at"),
     ]);
     if (plan.error) throw plan.error;
-    if (files.error) throw files.error;
+    if (list.error) throw list.error;
     if (dateSelect.value !== day) return; // another Sunday was chosen meanwhile
     shownDate = day;
     fillForm(plan.data);
-    showFiles(files.data);
+    showFiles(list.data);
     say("sunday-form-message", "");
     say("sunday-files-message", "");
   };
@@ -185,35 +148,8 @@
     });
   };
 
-  const showFiles = (files) => {
-    if (!files.length) {
-      fileList.replaceChildren(el("li", "stats-empty", "No files yet."));
-      return;
-    }
-    fileList.replaceChildren(
-      ...files.map((file) => {
-        const row = el("li");
-        const name = el("div", "sunday-file-name");
-        if (file.link) {
-          const link = el("a", "text-link", file.title);
-          if (/^https:\/\//i.test(file.link)) link.href = file.link;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          name.append(link, el("span", "sunday-file-detail", "Link"));
-        } else {
-          const open = el("button", "text-link sunday-file-open", file.title);
-          open.type = "button";
-          open.addEventListener("click", () => download(file));
-          name.append(open, el("span", "sunday-file-detail", `${extension(file.file_name).toUpperCase()} • ${sizeText(file.size_bytes)}`));
-        }
-        const remove = el("button", "btn btn-danger-outline btn-sm", "Delete");
-        remove.type = "button";
-        remove.setAttribute("aria-label", `Delete ${file.title}`);
-        remove.addEventListener("click", () => deleteFile(file));
-        row.append(name, remove);
-        return row;
-      })
-    );
+  const showFiles = (rows) => {
+    files.renderList(fileList, rows, { open: download, remove: deleteFile });
   };
 
   const refreshFiles = async () => {
@@ -223,58 +159,33 @@
   };
 
   const download = async (file) => {
-    const { data, error } = await sb.storage
-      .from(BUCKET)
-      .createSignedUrl(file.storage_path, 300, { download: file.file_name || true });
-    if (error) {
+    try {
+      await files.download(sb, file);
+    } catch (error) {
       say("sunday-files-message", explain(error), true);
-      return;
     }
-    // In a hidden frame, so the download does not count as leaving a page with unsaved changes.
-    let frame = byId("sunday-download");
-    if (!frame) {
-      frame = el("iframe");
-      frame.id = "sunday-download";
-      frame.hidden = true;
-      frame.title = "Download";
-      document.body.appendChild(frame);
-    }
-    frame.src = data.signedUrl;
   };
 
   const uploadOne = async (file) => {
-    const ending = extension(file.name);
-    if (!TYPES[ending]) throw new Error("this kind of file can't be uploaded");
-    if (!file.size) throw new Error("the file is empty");
-    if (file.size > MAX_BYTES) throw new Error("it is larger than 50 MB. Put it on Google Drive and add a link instead");
-
-    const path = `sunday/${shownDate}/${crypto.randomUUID()}.${ending}`;
-    const body = new Blob([file], { type: TYPES[ending] });
-    const stored = await sb.storage.from(BUCKET).upload(path, body, { contentType: TYPES[ending], upsert: false });
-    if (stored.error) throw new Error(explain(stored.error));
-
-    const fileName = file.name.slice(0, 200);
-    const title = fileName.replace(/\.[^.]*$/, "").trim() || fileName;
-    const { error } = await sb.from("sunday_files").insert({
-      service_date: shownDate, title, storage_path: path, file_name: fileName, size_bytes: file.size,
-    });
+    const stored = await files.store(sb, file, `sunday/${shownDate}`);
+    const { error } = await sb.from("sunday_files").insert({ service_date: shownDate, ...stored });
     if (error) {
-      await sb.storage.from(BUCKET).remove([path]); // do not leave a file nobody can see
-      throw new Error(explain(error));
+      await files.discard(sb, stored.storage_path); // do not leave a file nobody can see
+      throw error;
     }
   };
 
   const uploadFiles = async () => {
-    const files = Array.from(uploadInput.files);
-    if (!files.length || busy) return;
+    const chosen = Array.from(uploadInput.files);
+    if (!chosen.length || busy) return;
     setBusy(true);
     const problems = [];
-    for (const [i, file] of files.entries()) {
-      say("sunday-files-message", `Uploading ${file.name} (${i + 1} of ${files.length})…`);
+    for (const [i, file] of chosen.entries()) {
+      say("sunday-files-message", `Uploading ${file.name} (${i + 1} of ${chosen.length})…`);
       try {
         await uploadOne(file);
       } catch (error) {
-        problems.push(`${file.name}: ${error.message}.`);
+        problems.push(`${file.name}: ${explain(error)}`);
       }
     }
     uploadInput.value = "";
@@ -285,20 +196,14 @@
     }
     setBusy(false);
     if (problems.length) say("sunday-files-message", problems.join(" "), true);
-    else say("sunday-files-message", files.length === 1 ? "File added." : `${files.length} files added.`);
+    else say("sunday-files-message", chosen.length === 1 ? "File added." : `${chosen.length} files added.`);
   };
 
   const addLink = async (event) => {
     event.preventDefault();
     if (busy) return;
-    const text = byId("sunday-link-url").value.trim();
-    let url = null;
-    try {
-      url = new URL(text);
-    } catch {
-      /* handled below */
-    }
-    if (!url || url.protocol !== "https:" || /\s/.test(text)) {
+    const url = files.secureLink(byId("sunday-link-url").value);
+    if (!url) {
       say("sunday-files-message", "Please paste a full link that starts with https://", true);
       return;
     }
@@ -323,7 +228,7 @@
     const { data, error } = await sb.from("sunday_files").delete().eq("id", file.id).select("id");
     let problem = error || (data.length ? null : { code: "42501" });
     if (!problem) {
-      if (file.storage_path) await sb.storage.from(BUCKET).remove([file.storage_path]);
+      await files.discard(sb, file.storage_path);
       await refreshFiles().catch((e) => {
         problem = e;
       });
@@ -377,7 +282,7 @@
       dateSelect.appendChild(option);
     }
     dateSelect.value = first;
-    uploadInput.accept = Object.keys(TYPES).map((ending) => `.${ending}`).join(",");
+    uploadInput.accept = files.accept;
 
     await loadSunday(first);
     status.hidden = true;

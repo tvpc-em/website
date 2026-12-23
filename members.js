@@ -428,6 +428,16 @@
 
     renderApprovedPortal();
     showView("app");
+    showPraiseTeamCard();
+  };
+
+  // Praise team members and leaders get a link to praise.html. Until
+  // supabase/009_praise_team.sql has been run, the question fails and nobody does.
+  const showPraiseTeamCard = async () => {
+    const card = document.getElementById("praise-team-card");
+    if (!card) return;
+    const { data, error } = await state.sb.rpc("is_praise_team");
+    card.hidden = Boolean(error) || data !== true;
   };
 
   /* ------------------------------------------------------------------------

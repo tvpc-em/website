@@ -5767,13 +5767,13 @@ body.subpage {
   color: var(--text-heading);
 }
 
-.sunday-files {
+.member-files {
   list-style: none;
   margin: 0 0 18px;
   padding: 0;
 }
 
-.sunday-files li {
+.member-files li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -5781,19 +5781,19 @@ body.subpage {
   border-bottom: 1px solid var(--border-light);
 }
 
-.sunday-file-name {
+.member-file-name {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.sunday-file-detail {
+.member-file-detail {
   display: block;
   font-size: 0.82rem;
   color: var(--text-muted);
 }
 
-.sunday-file-open {
+.member-file-open {
   padding: 0;
   border: 0;
   background: none;
@@ -5818,6 +5818,138 @@ body.subpage {
 
 @media (max-width: 480px) {
   .sunday-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Praise Team (praise.html) ---------- */
+
+.praise-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.praise-date {
+  max-width: 340px;
+  margin: 14px 0 6px;
+}
+
+.praise-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+}
+
+.praise-save {
+  margin-top: 22px;
+}
+
+.praise-rows {
+  list-style: none;
+  margin: 10px 0 14px;
+  padding: 0;
+}
+
+.praise-rows li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.praise-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.praise-row input[type="text"]:nth-of-type(2) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.praise-row-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.praise-row-buttons button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  background: var(--bg-white);
+  color: var(--text-charcoal);
+  cursor: pointer;
+}
+
+.praise-row-buttons button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.praise-item {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.praise-item summary {
+  padding: 13px 0;
+  font-weight: 600;
+  color: var(--text-heading);
+  cursor: pointer;
+}
+
+.praise-item-detail {
+  display: block;
+  margin-left: 18px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.praise-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 22px 18px;
+}
+
+.praise-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.praise-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.praise-notes {
+  white-space: pre-line;
+}
+
+@media (max-width: 860px) {
+  .praise-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .praise-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .praise-row-buttons {
+    grid-column: 1 / -1;
+  }
+
+  .praise-item-body {
+    padding-left: 0;
+  }
+
+  .praise-form .form-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
