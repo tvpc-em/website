@@ -251,7 +251,9 @@
   };
 
   const eventsFromText = (text) => {
-    const clean = text.replace(/^\uFEFF/, "");
+    // An AI's answer: only the part in the code block, without the chat around it.
+    const block = text.match(/```[a-z]*[ \t]*\r?\n([\s\S]*?)```/i);
+    const clean = (block ? block[1] : text).replace(/^\uFEFF/, "");
     const fromTable = eventsFromGrid(gridFromText(clean));
     return fromTable.length ? fromTable : eventsFromLines(clean.split(/\r?\n/));
   };
@@ -383,11 +385,12 @@
   ];
 
   const AI_REQUEST =
-    "Please read the attached document and list every event in it as CSV that I can paste, with exactly these columns: " +
+    "I will give you a photo or a document, or just tell you about some church events. List every event as CSV that I " +
+    "can paste, in a code block, with exactly these columns: " +
     "Title, Date, Start Time, End Time, End Date, Type, Location, Address, Description, Contact, Phone, Email. " +
     "Write dates like 12/24/2026 and times like 6:00 PM. For Type use one of: Worship, Fellowship, Potluck, Retreat, " +
-    "Outreach, Youth, CYA, Other. Put double quotes around any value that contains a comma. Leave a value blank if the " +
-    "document does not say; do not guess.";
+    "Outreach, Youth, CYA, Other. Put double quotes around any value that contains a comma. Leave a value blank if I " +
+    "do not say; do not guess. If I have not given you anything to read yet, ask me for it.";
 
   const HTML = `
     <div class="modal-backdrop" data-close></div>
@@ -410,9 +413,9 @@
           <textarea id="im-text" rows="4"></textarea>
         </div>
         <button type="button" class="btn btn-outline-primary btn-sm im-read" id="im-read">Read Pasted Text</button>
-        <details class="im-details">
-          <summary>My document isn’t laid out like that</summary>
-          <p class="im-help">Give the document to an AI assistant such as Claude with this request, then paste its answer in the box above.</p>
+        <details class="im-details" id="im-ai">
+          <summary>Fill in with my AI: a photo, a flyer, or something I say</summary>
+          <p class="im-help">Copy this request into your own AI, such as ChatGPT, Claude or Gemini, with your photo or document, or use its microphone. Then paste its whole answer in the box above and press Read Pasted Text. What you give your AI goes to the company that runs it.</p>
           <p class="im-request" id="im-request"></p>
           <button type="button" class="btn btn-outline-primary btn-sm" id="im-copy">Copy Request</button>
         </details>
@@ -582,16 +585,17 @@
   };
 
   window.LivingWayEventImport = {
-    open(eventTools) {
+    open(eventTools, withAI) {
       tools = eventTools;
       if (!dialog) build();
+      byId("im-ai").open = Boolean(withAI);
       byId("im-text").value = "";
       byId("im-visibility").value = "public";
       byId("im-copy").textContent = "Copy Request";
       setError("");
       showStep("choose");
       dialog.open();
-      byId("im-file").focus();
+      byId(withAI ? "im-copy" : "im-file").focus();
     },
   };
 })();

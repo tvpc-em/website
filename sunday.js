@@ -414,6 +414,103 @@
     );
   };
 
+  /* ---------- Fill In with My AI (ai-fill.js) ---------- */
+
+  const ai = window.LivingWayAI;
+
+  const fillSermon = () =>
+    ai.open({
+      subtitle: `The sermon on ${longDay(shownDate)}, from a photo, a document, or something you say.`,
+      request: ai.sermonRequest(longDay(shownDate)),
+      checkNote: "Check this against the original. It goes into the form, where you can change it before you save.",
+      applyLabel: () => "Put in the Form",
+      read: (text) => {
+        const [entry] = ai.readEntries(text, "sermon");
+        if (!entry) return [];
+        const names = {
+          title: "sermon_title", preacher: "preacher", verses: "verses", description: "sermon_description",
+          service_time: "service_time", service_place: "service_place", service_note: "service_note",
+        };
+        const values = {};
+        Object.entries(names).forEach(([from, to]) => {
+          const value = ai.plain(entry[from], form.elements[to].maxLength);
+          if (value) values[to] = value;
+        });
+        if (!Object.keys(values).length) return [];
+        const labels = {
+          sermon_title: "Title", preacher: "Preacher", verses: "Verses", sermon_description: "Description",
+          service_time: "Time", service_place: "Place", service_note: "Notes",
+        };
+        const now = readForm();
+        const replaced = Object.keys(values).filter((name) => now[name] && now[name] !== values[name]).map((name) => labels[name]);
+        return [{
+          title: values.sermon_title || "Sermon details",
+          lines: Object.entries(values).map(([name, value]) => `${labels[name]}: ${value}`),
+          warning: replaced.length ? `Replaces what is in the form now: ${replaced.join(", ")}` : "",
+          chosen: true,
+          values,
+        }];
+      },
+      apply: async ([values]) => {
+        Object.entries(values).forEach(([name, value]) => {
+          form.elements[name].value = value;
+        });
+        say("sunday-form-message", "Filled in. Check it, then press Save.");
+      },
+    });
+
+  // The last Sunday on or before a date, but never before the one on the page.
+  const lastSundayFor = (value) => {
+    const day = ai.day(value);
+    if (!day) return shownDate;
+    const sunday = addDays(day, -new Date(`${day}T12:00:00Z`).getUTCDay());
+    const furthest = addDays(shownDate, 52 * 7);
+    if (sunday < shownDate) return shownDate;
+    return sunday > furthest ? furthest : sunday;
+  };
+
+  const fillBoard = () =>
+    ai.open({
+      subtitle: `Announcements for ${longDay(shownDate)}, from a photo, a document, or something you say.`,
+      request: ai.announcementRequest(longDay(shownDate)),
+      checkNote: "Check these against the original, and untick any you don't want. You can edit and reorder them after they are added.",
+      applyLabel: (count) => `Add ${count} Announcement${count === 1 ? "" : "s"}`,
+      read: (text) => {
+        const known = new Set(items.map((item) => item.title.toLowerCase()));
+        return ai.readEntries(text, "announcements").flatMap((entry) => {
+          const title = ai.plain(entry.title, 200).replace(/\s+/g, " ");
+          if (!title) return [];
+          const link = files.secureLink(ai.plain(entry.link, 2000));
+          const values = {
+            title, details: ai.plain(entry.details, 3000), link: link ? link.href : "", last_sunday: lastSundayFor(entry.show_until),
+          };
+          const repeated = known.has(title.toLowerCase());
+          known.add(title.toLowerCase());
+          return [{
+            title,
+            lines: [
+              values.details,
+              values.link,
+              values.last_sunday > shownDate ? `Shown until ${longDay(values.last_sunday)}` : "",
+            ].filter(Boolean),
+            warning: repeated ? "Already on the board" : "",
+            chosen: !repeated,
+            values,
+          }];
+        });
+      },
+      apply: async (rows) => {
+        const last = Math.max(0, ...items.map((item) => item.sort_order));
+        // One request, so either all are added or none.
+        const { error } = await sb
+          .from("bulletin_items")
+          .insert(rows.map((row, i) => ({ ...row, first_sunday: shownDate, sort_order: last + 1 + i })));
+        if (error) throw new Error(`Nothing was added: ${explain(error)}`);
+        say("board-message", rows.length === 1 ? "Added." : `${rows.length} announcements added.`);
+        await refreshBoard().catch((e) => say("board-message", `Added, but the list could not be reloaded: ${explain(e)}`, true));
+      },
+    });
+
   /* ---------- Start ---------- */
 
   const changeSunday = async () => {
@@ -467,6 +564,8 @@
     form.addEventListener("submit", savePlan);
     boardForm.addEventListener("submit", saveItem);
     byId("board-cancel").addEventListener("click", () => editItem(null));
+    byId("board-ai").addEventListener("click", fillBoard);
+    byId("sermon-ai").addEventListener("click", fillSermon);
     FILE_KINDS.forEach((section) => {
       const upload = byId(`${section.prefix}-upload`);
       upload.accept = files.accept;

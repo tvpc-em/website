@@ -114,6 +114,7 @@
                 <label for="praise-date">Sunday</label>
                 <select id="praise-date"></select>
               </div>
+              <p id="praise-ai-row" hidden><button type="button" class="btn btn-outline-primary btn-sm" id="praise-ai">Fill In with My AI</button></p>
               <div class="praise-columns">
                 <div>
                   <h3 class="sunday-subheading">On stage</h3>
@@ -142,6 +143,7 @@
                 <summary>+ New song</summary>
                 <div class="praise-item-body"></div>
               </details>
+              <p id="praise-songs-ai-row" hidden><button type="button" class="btn btn-outline-primary btn-sm" id="praise-songs-ai">Add Songs with My AI</button></p>
               <p class="sunday-message" id="praise-songs-message" role="status"></p>
             </section>
 
@@ -194,6 +196,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="member-files.js"></script>
+  <script src="ai-fill.js"></script>
   <script src="praise.js"></script>
 </body>
 </html>

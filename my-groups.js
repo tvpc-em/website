@@ -13,6 +13,7 @@
 
   const config = window.LIVING_WAY_AUTH_CONFIG || {};
   const files = window.LivingWayFiles; // member-files.js
+  const ai = window.LivingWayAI; // ai-fill.js
   const byId = (id) => document.getElementById(id);
   const status = byId("group-status");
   const page = byId("group-page");
@@ -259,6 +260,57 @@
     );
   };
 
+  // Adds meetings read by the person's own AI. Checked in the window before anything is saved.
+  const fillMeetings = () => {
+    const group = shown;
+    const today = toChurchTime(new Date()).day;
+    ai.open({
+      subtitle: `Meetings for ${group.name}, from a photo, a document, or something you say.`,
+      request: ai.meetingRequest(group.name, today),
+      checkNote: "Check the dates and times against the original, and untick any you don't want. You can edit a meeting after it is added.",
+      applyLabel: (count) => `Add ${count} Meeting${count === 1 ? "" : "s"}`,
+      read: (text) => {
+        const known = new Set(meetings.map((meeting) => Date.parse(meeting.starts_at)));
+        return ai.readEntries(text, "meetings").flatMap((entry) => {
+          const day = ai.day(entry.date);
+          if (!day) return [];
+          const given = ai.time(entry.start_time);
+          const start = given || "19:00";
+          const end = ai.time(entry.end_time);
+          const values = {
+            group_id: group.id,
+            title: ai.oneLine(entry.title, 200),
+            location: ai.oneLine(entry.place, 300),
+            notes: ai.plain(entry.notes, 3000),
+            starts_at: fromChurchTime(day, start),
+            ends_at: end > start ? fromChurchTime(day, end) : null,
+          };
+          const repeated = known.has(Date.parse(values.starts_at));
+          known.add(Date.parse(values.starts_at));
+          const warning = repeated ? "There is already a meeting at this time"
+            : day < today ? "This date has passed"
+            : given ? "" : "No start time was given. 7:00 PM is only a placeholder";
+          return [{
+            title: `${whenText(values)}${day.slice(0, 4) === today.slice(0, 4) ? "" : ` (${day.slice(0, 4)})`}`,
+            lines: [values.title, values.location, values.notes].filter(Boolean),
+            warning,
+            chosen: !warning,
+            values,
+          }];
+        });
+      },
+      apply: async (rows) => {
+        // One request, so either all are added or none.
+        const { error } = await sb.from("group_meetings").insert(rows);
+        if (error) throw new Error(`Nothing was added: ${explain(error)}`);
+        say("meeting-message", rows.length === 1 ? "Meeting added." : `${rows.length} meetings added.`);
+        await loadMeetings().catch((e) =>
+          say("meeting-message", `Added, but the list could not be reloaded: ${explain(e)}`, true)
+        );
+      },
+    });
+  };
+
   /* ---------- Study materials ---------- */
 
   const loadFiles = async () => {
@@ -401,6 +453,7 @@
     canManage = isChurchLeader || check(await sb.rpc("can_manage_group", { target_group_id: group.id })) === true;
     byId("group-description").textContent = group.description;
     form.hidden = !canManage;
+    byId("meeting-ai-row").hidden = !canManage;
     byId("group-files-edit").hidden = !canManage;
     byId("group-members-note").hidden = !isAdmin;
     ["meeting-message", "files-message", "members-message"].forEach((id) => say(id, ""));
@@ -467,6 +520,7 @@
 
     groupSelect.addEventListener("change", changeGroup);
     form.addEventListener("submit", saveMeeting);
+    byId("meeting-ai").addEventListener("click", fillMeetings);
     byId("meeting-cancel").addEventListener("click", () => editMeeting(null));
     form.elements.repeat.addEventListener("change", () => {
       form.elements.count.disabled = form.elements.repeat.value === "0";

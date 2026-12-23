@@ -436,7 +436,8 @@
     byId("day-panel-close").addEventListener("click", () => selectDay(state.selectedDay));
     byId("day-panel-add").addEventListener("click", () => openEditor(null, state.selectedDay));
     byId("event-add-btn").addEventListener("click", () => openEditor(null, null));
-    byId("event-import-btn").addEventListener("click", openImport);
+    byId("event-import-btn").addEventListener("click", () => openImport(false));
+    byId("event-ai-btn").addEventListener("click", () => openImport(true));
   };
 
   /* ==========================================================================
@@ -497,6 +498,13 @@
       const about = el("section", "event-about");
       about.append(el("h2", "event-subheading", "About this event"), el("p", "event-description", event.summary.trim()));
       parts.push(about);
+    }
+    if (state.isMember && window.LivingWayEventTasks) {
+      const tasks = el("section", "event-tasks"); // event-tasks.js
+      parts.push(tasks);
+      window.LivingWayEventTasks.mount(tasks, {
+        sb: state.sb, eventId: event.id, userId: state.userId, canManage: state.canManage, today: today(),
+      });
     }
     if (address) {
       const map = el("section", "event-map");
@@ -767,7 +775,8 @@
       document.head.appendChild(script);
     });
 
-  const openImport = async () => {
+  // The import window also reads an answer from the leader's own AI (withAI opens that part).
+  const openImport = async (withAI) => {
     if (!state.canManage) return;
     try {
       if (!window.LivingWayEventImport) await loadScript("events-import.js");
@@ -779,7 +788,7 @@
           showNotice(`${plural(count, "event")} imported.`);
           await reload();
         },
-      });
+      }, withAI);
     } catch (error) {
       showNotice(`The import tool could not be opened: ${error.message}`, true);
     }

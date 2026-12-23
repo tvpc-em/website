@@ -12,6 +12,7 @@
 
   const config = window.LIVING_WAY_AUTH_CONFIG || {};
   const files = window.LivingWayFiles; // member-files.js
+  const ai = window.LivingWayAI; // ai-fill.js
   const byId = (id) => document.getElementById(id);
   const status = byId("praise-status");
   const page = byId("praise-page");
@@ -538,6 +539,120 @@
     );
   };
 
+  /* ---------- Fill In with My AI ---------- */
+
+  // Puts people and songs in the Sunday being edited. Nothing is saved until Save Sunday.
+  const fillSunday = () =>
+    ai.open({
+      subtitle: `Who is on stage and the songs for ${longDay(shownDate)}, from a photo, a document, or something you say.`,
+      request: ai.lineupRequest(longDay(shownDate)),
+      checkNote: "Check these against the original, and untick any you don't want. They go into the lineup, where you can change them before you save.",
+      applyLabel: () => "Put in the Lineup",
+      read: (text) => {
+        const [entry] = ai.readEntries(text, "lineup");
+        if (!entry) return [];
+        const active = data.members.filter((member) => member.is_active);
+        const personKey = (person) => person.memberId || ai.sameKey(person.name);
+        const onStage = new Set(people.map(personKey));
+        const found = new Map(); // someone listed twice, such as for vocals and guitar, becomes one row
+        ai.objects(entry.people).forEach((given) => {
+          const name = ai.oneLine(given.name, 100);
+          if (!name) return;
+          const part = ai.oneLine(given.part, 100);
+          const member = ai.matchPerson(name, active, (person) => person.full_name);
+          const person = { memberId: member ? member.id : null, name: member ? member.full_name : name, part };
+          const known = found.get(personKey(person));
+          if (known) known.part = [known.part, part].filter(Boolean).join(", ").slice(0, 100);
+          else found.set(personKey(person), person);
+        });
+        const rows = Array.from(found, ([key, person]) => {
+          const member = active.find((entry) => entry.id === person.memberId);
+          if (!person.part && member) person.part = member.parts.slice(0, 100);
+          const repeated = onStage.has(key);
+          return {
+            title: person.name,
+            lines: [person.part].filter(Boolean),
+            warning: repeated ? "Already in the lineup"
+              : member ? "" : "Not matched to one person on the team list, so added as a guest",
+            chosen: !repeated,
+            values: { person },
+          };
+        });
+        const inSet = new Set(songs.map((song) => ai.sameKey(song.title)));
+        ai.objects(entry.songs).forEach((given) => {
+          const title = ai.oneLine(given.title, 200);
+          if (!title) return;
+          const key = ai.sameKey(title);
+          const match = data.songs.find((song) => ai.sameKey(song.title) === key);
+          const repeated = inSet.has(key);
+          inSet.add(key);
+          const song = {
+            songId: match ? match.id : null,
+            title: match ? match.title : title,
+            key: ai.oneLine(given.key, 20) || (match ? match.song_key : ""),
+          };
+          rows.push({
+            title: `Song: ${song.title}`,
+            lines: [song.key && `Key of ${song.key}`].filter(Boolean),
+            warning: repeated ? "Already in the songs"
+              : match ? "" : "Not in the song library, so only its title is added",
+            chosen: !repeated,
+            values: { song },
+          });
+        });
+        return rows;
+      },
+      apply: async (rows) => {
+        rows.forEach(({ person, song }) => (person ? people.push(person) : songs.push(song)));
+        renderSunday();
+        say("sunday", "Filled in. Check it, then press Save Sunday.");
+      },
+    });
+
+  const addSongsWithAI = () =>
+    ai.open({
+      subtitle: "Songs for the library, from a photo, a document, or something you say.",
+      request: ai.songRequest(),
+      checkNote: "Check these against the original, and untick any you don't want. You can edit a song and add its files afterwards.",
+      applyLabel: (count) => `Add ${count} Song${count === 1 ? "" : "s"}`,
+      read: (text) => {
+        const known = new Set(data.songs.map((song) => ai.sameKey(song.title)));
+        return ai.readEntries(text, "songs").flatMap((entry) => {
+          const title = ai.oneLine(entry.title, 200);
+          if (!title) return [];
+          const values = {
+            title,
+            artist: ai.oneLine(entry.artist, 200),
+            song_key: ai.oneLine(entry.key, 20),
+            notes: ai.plain(entry.notes, 2000),
+          };
+          const repeated = known.has(ai.sameKey(title));
+          known.add(ai.sameKey(title));
+          return [{
+            title,
+            lines: [values.artist, values.song_key && `Key of ${values.song_key}`, values.notes].filter(Boolean),
+            warning: repeated ? "A song with this title is already in the library" : "",
+            chosen: !repeated,
+            values,
+          }];
+        });
+      },
+      apply: async (rows) => {
+        // One request, so either all are added or none.
+        const { error } = await sb.from("praise_songs").insert(rows);
+        if (error) throw new Error(`Nothing was added: ${explain(error)}`);
+        say("songs", rows.length === 1 ? "Song added." : `${rows.length} songs added.`);
+        try {
+          await loadSongs();
+          byId("praise-search").value = ""; // so the new songs are not hidden by an old search
+          renderSongs();
+          renderSunday();
+        } catch (e) {
+          say("songs", `Added, but the list could not be reloaded: ${explain(e)}`, true);
+        }
+      },
+    });
+
   /* ---------- Members ---------- */
 
   const memberForm = (member) => {
@@ -693,7 +808,7 @@
     renderSongs();
     renderMembers();
 
-    ["praise-add-person", "praise-add-song", "praise-save", "praise-new-song"].forEach((id) => {
+    ["praise-add-person", "praise-add-song", "praise-save", "praise-new-song", "praise-ai-row", "praise-songs-ai-row"].forEach((id) => {
       byId(id).hidden = !canEdit;
     });
     byId("praise-new-member").hidden = !isLeader;
@@ -704,6 +819,8 @@
 
     byId("praise-add-person").addEventListener("click", addPerson);
     byId("praise-add-song").addEventListener("click", addSong);
+    byId("praise-ai").addEventListener("click", fillSunday);
+    byId("praise-songs-ai").addEventListener("click", addSongsWithAI);
     byId("praise-save").addEventListener("click", saveSunday);
     byId("praise-search").addEventListener("input", () => renderSongs());
     dateSelect.addEventListener("change", () => {

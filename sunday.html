@@ -119,6 +119,7 @@
             <div class="sunday-columns">
               <form class="stats-card sunday-form" id="sunday-form" novalidate>
                 <h2 class="stats-heading">Sermon</h2>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="sermon-ai">Fill In with My AI</button>
                 <div class="form-field">
                   <label for="sunday-title">Title</label>
                   <input type="text" id="sunday-title" name="sermon_title" maxlength="200" />
@@ -190,6 +191,7 @@
 
                 <form class="sunday-form board-form" id="board-form" novalidate>
                   <h3 class="sunday-subheading" id="board-form-heading">Add an announcement</h3>
+                  <button type="button" class="btn btn-outline-primary btn-sm" id="board-ai">Fill In with My AI</button>
                   <div class="form-field">
                     <label for="board-title">Announcement</label>
                     <input type="text" id="board-title" name="title" maxlength="200" />
@@ -279,6 +281,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="member-files.js"></script>
+  <script src="ai-fill.js"></script>
   <script src="sunday.js"></script>
 </body>
 </html>
