@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Living Way — Members-only files, shared by sunday.js and praise.js
-   Files live in the private "member-files" bucket (supabase/008 and 009). The
+   Living Way — Members-only files, shared by sunday.js, praise.js and my-groups.js
+   Files live in the private "member-files" bucket (supabase/008, 009 and 011). The
    database decides who may open, add or delete them.
    ========================================================================== */
 

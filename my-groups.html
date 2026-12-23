@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Small Groups — Living Way</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/png" href="assets/living-way-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="subpage">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header is-scrolled site-header--solid" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Living Way — TVPC English Ministry Home">
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/living-way-icon.png" alt="" class="brand-icon" width="40" height="40" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-title">LIVING WAY</span>
+          <span class="brand-sub">TVPC English Ministry</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About Us</a></li>
+          <li><a href="our-pastor.html" class="nav-link">Our Pastor</a></li>
+          <li><a href="our-ministries.html" class="nav-link">Our Ministries</a></li>
+          <li><a href="join-us.html" class="nav-link">Join Us</a></li>
+          <li><a href="events.html" class="nav-link">Events</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+          <li><a href="members.html" class="nav-signin-btn">Sign In</a></li>
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="drawer-header">
+      <a href="index.html" class="brand brand--dark" data-drawer-close>
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/living-way-icon.png" alt="" class="brand-icon" width="40" height="40" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-title">LIVING WAY</span>
+          <span class="brand-sub">TVPC English Ministry</span>
+        </span>
+      </a>
+      <button type="button" class="icon-close" id="drawer-close" aria-label="Close navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="Mobile Menu Links">
+      <ul class="drawer-list">
+        <li><a href="index.html" class="drawer-link" data-drawer-close>Home</a></li>
+        <li><a href="about.html" class="drawer-link" data-drawer-close>About Us</a></li>
+        <li><a href="our-pastor.html" class="drawer-link" data-drawer-close>Our Pastor</a></li>
+        <li><a href="our-ministries.html" class="drawer-link" data-drawer-close>Our Ministries</a></li>
+        <li><a href="join-us.html" class="drawer-link" data-drawer-close>Join Us</a></li>
+        <li><a href="events.html" class="drawer-link" data-drawer-close>Events</a></li>
+        <li><a href="contact.html" class="drawer-link" data-drawer-close>Contact</a></li>
+      </ul>
+      <div class="drawer-signin-wrap">
+        <a href="members.html" class="btn btn-primary btn-full" data-drawer-close>Member Sign In</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="page-main" id="main-content">
+    <section class="page-title-band">
+      <div class="container">
+        <h1 class="page-title">My Small Groups</h1>
+        <span class="page-title-accent" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <div class="page-canvas">
+      <section class="content-section content-section--white" aria-label="Small groups">
+        <div class="container">
+          <a href="members.html" class="text-link ministry-back"><span aria-hidden="true">&larr;</span> Members Portal</a>
+          <p class="sermons-status" id="group-status" role="status">Loading&hellip;</p>
+
+          <div class="praise-page" id="group-page" hidden>
+            <div>
+              <div class="form-field praise-date">
+                <label for="group-select">Group</label>
+                <select id="group-select"></select>
+              </div>
+              <p class="stats-note" id="group-description"></p>
+            </div>
+
+            <section class="stats-card" aria-labelledby="group-meetings-heading">
+              <h2 class="stats-heading" id="group-meetings-heading">Upcoming meetings</h2>
+              <ul class="group-list" id="group-meetings"></ul>
+              <form class="sunday-form board-form" id="meeting-form" novalidate hidden>
+                <h3 class="sunday-subheading" id="meeting-form-heading">Add a meeting</h3>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="meeting-date">Date</label>
+                    <input type="date" id="meeting-date" name="date" />
+                  </div>
+                  <div class="form-field">
+                    <label for="meeting-title">Topic (optional)</label>
+                    <input type="text" id="meeting-title" name="title" maxlength="200" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="meeting-start">Starts</label>
+                    <input type="time" id="meeting-start" name="start" />
+                  </div>
+                  <div class="form-field">
+                    <label for="meeting-end">Ends (optional)</label>
+                    <input type="time" id="meeting-end" name="end" />
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="meeting-location">Place</label>
+                  <input type="text" id="meeting-location" name="location" maxlength="300" />
+                </div>
+                <div class="form-field">
+                  <label for="meeting-notes">Notes, such as what to read or bring</label>
+                  <textarea id="meeting-notes" name="notes" rows="3" maxlength="3000"></textarea>
+                </div>
+                <div class="form-row" id="meeting-repeat-row">
+                  <div class="form-field">
+                    <label for="meeting-repeat">Repeat</label>
+                    <select id="meeting-repeat" name="repeat">
+                      <option value="0">Does not repeat</option>
+                      <option value="1">Every week</option>
+                      <option value="2">Every two weeks</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="meeting-count">Number of meetings</label>
+                    <input type="number" id="meeting-count" name="count" min="2" max="26" value="6" disabled />
+                  </div>
+                </div>
+                <div class="praise-form-buttons">
+                  <button type="submit" class="btn btn-primary btn-sm" id="meeting-save">Add</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" id="meeting-cancel" hidden>Cancel</button>
+                </div>
+              </form>
+              <p class="sunday-message" id="meeting-message" role="status"></p>
+            </section>
+
+            <section class="stats-card" aria-labelledby="group-files-heading">
+              <h2 class="stats-heading" id="group-files-heading">Study materials</h2>
+              <ul class="member-files" id="group-files"></ul>
+              <div id="group-files-edit" hidden>
+                <div class="form-field">
+                  <label for="group-upload">Upload files (up to 50 MB each)</label>
+                  <input type="file" id="group-upload" multiple />
+                </div>
+                <form class="sunday-link-form" id="group-link-form" novalidate>
+                  <h3 class="sunday-subheading">Or add a link</h3>
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label for="group-link-title">Name</label>
+                      <input type="text" id="group-link-title" maxlength="200" />
+                    </div>
+                    <div class="form-field">
+                      <label for="group-link-url">Link</label>
+                      <input type="url" id="group-link-url" placeholder="https://" maxlength="2000" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Add Link</button>
+                </form>
+              </div>
+              <p class="sunday-message" id="files-message" role="status"></p>
+            </section>
+
+            <section class="stats-card" aria-labelledby="group-members-heading">
+              <h2 class="stats-heading" id="group-members-heading">Members</h2>
+              <p class="stats-note" id="group-members-note" hidden>To add or remove people, use the Admin Panel in the Members Portal. A group leader can add meetings and study materials.</p>
+              <ul class="group-list" id="group-members"></ul>
+              <p class="sunday-message" id="members-message" role="status"></p>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer site-footer--minimal">
+    <div class="container">
+      <div class="footer-minimal-inner">
+        <a href="index.html" class="brand brand--footer">
+          <span class="brand-badge" aria-hidden="true">
+            <img src="assets/living-way-icon.png" alt="" class="brand-icon" width="40" height="40" />
+          </span>
+          <span class="brand-name">
+            <span class="brand-title">LIVING WAY</span>
+            <span class="brand-sub">TVPC English Ministry</span>
+          </span>
+        </a>
+        <nav class="footer-minimal-nav" aria-label="Footer Navigation">
+          <a href="index.html">Home</a>
+          <a href="about.html">About Us</a>
+          <a href="our-pastor.html">Our Pastor</a>
+          <a href="our-ministries.html">Our Ministries</a>
+          <a href="join-us.html">Join Us</a>
+          <a href="events.html">Events</a>
+          <a href="contact.html">Contact</a>
+          <a href="members.html">Members</a>
+        </nav>
+        <p class="footer-minimal-copy">
+          &copy; <span id="current-year">2026</span> Tri-Valley Presbyterian Church English Ministry. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="member-files.js"></script>
+  <script src="my-groups.js"></script>
+</body>
+</html>

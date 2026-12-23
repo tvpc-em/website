@@ -1,0 +1,483 @@
+/* ==========================================================================
+   Living Way — My Small Groups (my-groups.html)
+   A group's meetings, study materials and members, for the people in it.
+   Group leaders, and church leaders and Pastors, can change the meetings and
+   materials; Pastors / Admins also choose group leaders. The iPhone app edits
+   the same rows (SupabaseService+Groups.swift there). Tables and rules are in
+   supabase/011_small_groups.sql; hiding buttons here is only a convenience.
+   Times are church time (Pacific), wherever the visitor is.
+   ========================================================================== */
+
+(() => {
+  "use strict";
+
+  const config = window.LIVING_WAY_AUTH_CONFIG || {};
+  const files = window.LivingWayFiles; // member-files.js
+  const byId = (id) => document.getElementById(id);
+  const status = byId("group-status");
+  const page = byId("group-page");
+  if (!status || !page) return;
+
+  const ZONE = "America/Los_Angeles";
+  const groupSelect = byId("group-select");
+  const form = byId("meeting-form");
+  const FIELDS = ["date", "title", "start", "end", "location", "notes"];
+
+  let sb = null;
+  let userId = "";
+  let isAdmin = false;
+  let isChurchLeader = false;
+  let busy = false;
+  let groups = [];
+  let shown = null; // the group on the page
+  let canManage = false;
+  let meetings = [];
+  let editing = null; // the meeting in the form, or null when adding
+  let savedForm = "";
+
+  /* ---------- Small helpers ---------- */
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const button = (className, label, onClick) => {
+    const node = el("button", className, label);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  };
+
+  const showStatus = (message, withSignIn) => {
+    status.textContent = message;
+    if (withSignIn) {
+      const link = el("a", "text-link", "Sign in");
+      link.href = "members.html";
+      status.append(" ", link);
+    }
+    status.hidden = false;
+    page.hidden = true;
+  };
+
+  const say = (id, message, isError) => {
+    const node = byId(id);
+    node.textContent = message;
+    node.classList.toggle("is-error", Boolean(isError));
+  };
+
+  const explain = (error) => {
+    if (["PGRST202", "PGRST205", "42P01"].includes(error.code)) {
+      return "supabase/011_small_groups.sql needs to be run in Supabase first.";
+    }
+    if (error.code === "42501" || /row-level security/i.test(error.message || "")) {
+      return "You don't have permission to change this.";
+    }
+    return error.message || "Something went wrong. Please try again.";
+  };
+
+  const check = ({ data, error }) => {
+    if (error) throw error;
+    return data;
+  };
+  // When the database hides a row from someone, a change simply affects nothing.
+  const checkChanged = (result) => {
+    if (!check(result).length) throw { code: "42501" };
+  };
+
+  const setBusy = (value) => {
+    busy = value;
+    if (value) {
+      page.querySelectorAll("button:enabled, input:enabled, select:enabled, textarea:enabled").forEach((node) => {
+        node.disabled = true;
+        node.dataset.paused = "1";
+      });
+    } else {
+      page.querySelectorAll("[data-paused]").forEach((node) => {
+        node.disabled = false;
+        delete node.dataset.paused;
+      });
+    }
+  };
+  // Runs one change at a time and shows how it went. `action` returns the message to show.
+  const run = async (messageId, action) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      say(messageId, (await action()) || "");
+    } catch (error) {
+      say(messageId, explain(error), true);
+    }
+    setBusy(false);
+  };
+
+  /* ---------- Church time ---------- */
+
+  const zoneFormat = new Intl.DateTimeFormat("en-CA", {
+    timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  const toChurchTime = (date) => {
+    const part = Object.fromEntries(zoneFormat.formatToParts(date).map((p) => [p.type, p.value]));
+    return { day: `${part.year}-${part.month}-${part.day}`, time: `${part.hour}:${part.minute}` };
+  };
+  const asUtc = (day, time) => Date.parse(`${day}T${time}:00Z`);
+  const fromChurchTime = (day, time) => {
+    const wanted = asUtc(day, time);
+    let guess = wanted;
+    for (let i = 0; i < 2; i += 1) {
+      const seen = toChurchTime(new Date(guess));
+      guess += wanted - asUtc(seen.day, seen.time);
+    }
+    return new Date(guess).toISOString();
+  };
+  const addDays = (day, count) => {
+    const date = new Date(`${day}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + count);
+    return date.toISOString().slice(0, 10);
+  };
+  const clock = (value) => new Date(value).toLocaleTimeString("en-US", { timeZone: ZONE, hour: "numeric", minute: "2-digit" });
+  const whenText = (meeting) => {
+    const day = new Date(meeting.starts_at).toLocaleDateString("en-US", {
+      timeZone: ZONE, weekday: "long", month: "long", day: "numeric",
+    });
+    return `${day}, ${clock(meeting.starts_at)}${meeting.ends_at ? ` – ${clock(meeting.ends_at)}` : ""}`;
+  };
+
+  /* ---------- Meetings ---------- */
+
+  const readForm = () => Object.fromEntries(FIELDS.map((name) => [name, form.elements[name].value.trim()]));
+  const hasChanges = () => canManage && JSON.stringify(readForm()) !== savedForm;
+
+  const editMeeting = (meeting) => {
+    editing = meeting;
+    const start = meeting && toChurchTime(new Date(meeting.starts_at));
+    const values = meeting
+      ? {
+          date: start.day, start: start.time, end: meeting.ends_at ? toChurchTime(new Date(meeting.ends_at)).time : "",
+          title: meeting.title, location: meeting.location, notes: meeting.notes,
+        }
+      : {};
+    FIELDS.forEach((name) => {
+      form.elements[name].value = values[name] || "";
+    });
+    form.elements.repeat.value = "0";
+    form.elements.count.disabled = true;
+    delete form.elements.count.dataset.paused; // stays off when saving finishes
+    byId("meeting-repeat-row").hidden = Boolean(meeting);
+    byId("meeting-form-heading").textContent = meeting ? "Edit this meeting" : "Add a meeting";
+    byId("meeting-save").textContent = meeting ? "Save" : "Add";
+    byId("meeting-cancel").hidden = !meeting;
+    savedForm = JSON.stringify(readForm());
+  };
+
+  const saveMeeting = (event) => {
+    event.preventDefault();
+    run("meeting-message", async () => {
+      const input = readForm();
+      if (!input.date || !input.start) throw new Error("Please choose the date and start time.");
+      if (input.end && input.end <= input.start) throw new Error("The end time must be after the start time.");
+      const row = (day) => ({
+        title: input.title,
+        location: input.location,
+        notes: input.notes,
+        starts_at: fromChurchTime(day, input.start),
+        ends_at: input.end ? fromChurchTime(day, input.end) : null,
+      });
+      let message = "Saved.";
+      if (editing) {
+        checkChanged(await sb.from("group_meetings").update(row(input.date)).eq("id", editing.id).select("id"));
+      } else {
+        const weeks = Number(form.elements.repeat.value);
+        const count = weeks ? Number(form.elements.count.value) : 1;
+        if (!Number.isInteger(count) || count < 1 || count > 26) throw new Error("Please choose between 2 and 26 meetings.");
+        const series = count > 1 ? crypto.randomUUID() : null;
+        const rows = Array.from({ length: count }, (_, i) => ({
+          group_id: shown.id, series_id: series, ...row(addDays(input.date, i * weeks * 7)),
+        }));
+        check(await sb.from("group_meetings").insert(rows));
+        message = count > 1 ? `${count} meetings added.` : "Meeting added.";
+      }
+      editMeeting(null);
+      await loadMeetings();
+      return message;
+    });
+  };
+
+  const deleteMeetings = (meeting, andLater) => {
+    const question = andLater ? "Delete this meeting and the later ones added with it?" : "Delete this meeting?";
+    if (busy || !window.confirm(`${question}\n${whenText(meeting)}`)) return;
+    run("meeting-message", async () => {
+      const request = sb.from("group_meetings").delete();
+      const narrowed = andLater
+        ? request.eq("series_id", meeting.series_id).gte("starts_at", meeting.starts_at)
+        : request.eq("id", meeting.id);
+      checkChanged(await narrowed.select("id"));
+      if (editing) editMeeting(null);
+      await loadMeetings();
+      return "Deleted.";
+    });
+  };
+
+  const loadMeetings = async () => {
+    const today = fromChurchTime(toChurchTime(new Date()).day, "00:00");
+    meetings = check(
+      await sb.from("group_meetings").select("*").eq("group_id", shown.id).gte("starts_at", today).order("starts_at")
+    );
+    const list = byId("group-meetings");
+    if (!meetings.length) {
+      list.replaceChildren(el("li", "stats-empty", "No meetings scheduled yet."));
+      return;
+    }
+    list.replaceChildren(
+      ...meetings.map((meeting) => {
+        const row = el("li");
+        const text = el("div");
+        text.append(el("strong", "", whenText(meeting)));
+        if (meeting.title) text.append(el("div", "", meeting.title));
+        if (meeting.location) text.append(el("div", "member-file-detail", meeting.location));
+        if (meeting.notes) text.append(el("p", "praise-notes", meeting.notes));
+        row.append(text);
+        if (canManage) {
+          const buttons = el("div", "praise-form-buttons");
+          buttons.append(
+            button("btn btn-outline-primary btn-sm", "Edit", () => {
+              if (hasChanges() && !window.confirm("Leave what you typed below behind?")) return;
+              editMeeting(meeting);
+              form.elements.date.focus();
+            }),
+            button("btn btn-danger-outline btn-sm", "Delete", () => deleteMeetings(meeting, false))
+          );
+          const later = meetings.some((other) => other.series_id && other.series_id === meeting.series_id && other.starts_at > meeting.starts_at);
+          if (later) {
+            buttons.append(button("btn btn-danger-outline btn-sm", "Delete This and Later", () => deleteMeetings(meeting, true)));
+          }
+          row.append(buttons);
+        }
+        return row;
+      })
+    );
+  };
+
+  /* ---------- Study materials ---------- */
+
+  const loadFiles = async () => {
+    const [stored, posted] = await Promise.all([
+      sb.from("group_files").select("*").eq("group_id", shown.id).order("created_at"),
+      sb.from("resources").select("*").eq("group_id", shown.id).order("created_at"),
+    ]);
+    const list = byId("group-files");
+    files.renderList(list, check(stored), {
+      open: (file) => files.download(sb, file).catch((error) => say("files-message", explain(error), true)),
+      remove: canManage ? deleteFile : null,
+    });
+    // Links added in the Members Portal are changed there.
+    const links = check(posted).filter((resource) => files.secureLink(resource.url || ""));
+    if (links.length && !check(stored).length) list.replaceChildren();
+    links.forEach((resource) => {
+      const row = el("li");
+      const name = el("div", "member-file-name");
+      const link = el("a", "text-link", resource.title);
+      link.href = files.secureLink(resource.url).href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      name.append(link, el("span", "member-file-detail", resource.description || "From the Members Portal"));
+      row.append(name);
+      list.append(row);
+    });
+  };
+
+  const uploadFiles = () => {
+    const input = byId("group-upload");
+    const chosen = Array.from(input.files);
+    if (!chosen.length) return;
+    run("files-message", async () => {
+      const problems = [];
+      for (const [i, file] of chosen.entries()) {
+        say("files-message", `Uploading ${file.name} (${i + 1} of ${chosen.length})…`);
+        try {
+          const stored = await files.store(sb, file, `groups/${shown.id}`);
+          const { error } = await sb.from("group_files").insert({ group_id: shown.id, ...stored });
+          if (error) {
+            await files.discard(sb, stored.storage_path); // do not leave a file nobody can see
+            throw error;
+          }
+        } catch (error) {
+          problems.push(`${file.name}: ${explain(error)}`);
+        }
+      }
+      input.value = "";
+      await loadFiles();
+      if (problems.length) throw new Error(problems.join(" "));
+      return chosen.length === 1 ? "File added." : `${chosen.length} files added.`;
+    });
+  };
+
+  const addLink = (event) => {
+    event.preventDefault();
+    run("files-message", async () => {
+      const url = files.secureLink(byId("group-link-url").value);
+      if (!url) throw new Error("Please paste a full link that starts with https://");
+      check(
+        await sb.from("group_files").insert({
+          group_id: shown.id, title: byId("group-link-title").value.trim() || url.hostname, link: url.href,
+        })
+      );
+      byId("group-link-form").reset();
+      await loadFiles();
+      return "Link added.";
+    });
+  };
+
+  const deleteFile = (file) => {
+    if (busy || !window.confirm(`Delete "${file.title}"? It will be removed for everyone in the group.`)) return;
+    run("files-message", async () => {
+      checkChanged(await sb.from("group_files").delete().eq("id", file.id).select("id"));
+      await files.discard(sb, file.storage_path);
+      await loadFiles();
+      return "Deleted.";
+    });
+  };
+
+  /* ---------- Members ---------- */
+
+  const loadMembers = async () => {
+    const [memberships, leaders, profiles] = await Promise.all([
+      sb.from("group_members").select("*").eq("group_id", shown.id),
+      sb.from("group_leaders").select("*").eq("group_id", shown.id),
+      sb.from("profiles").select("*").eq("status", "approved"),
+    ]);
+    const inGroup = new Set(check(memberships).map((row) => row.user_id));
+    const leaderIds = new Set(check(leaders).map((row) => row.user_id));
+    const people = check(profiles)
+      .filter((profile) => inGroup.has(profile.id))
+      .sort((a, b) => leaderIds.has(b.id) - leaderIds.has(a.id) || (a.full_name || a.email).localeCompare(b.full_name || b.email));
+    const list = byId("group-members");
+    if (!people.length) {
+      list.replaceChildren(el("li", "stats-empty", "No members yet."));
+      return;
+    }
+    list.replaceChildren(
+      ...people.map((person) => {
+        const row = el("li");
+        const text = el("div");
+        const isLeader = leaderIds.has(person.id);
+        text.append(el("strong", "", person.full_name || person.email));
+        if (isLeader) text.append(el("div", "member-file-detail", "Group leader"));
+        [
+          ["mailto:", person.email, encodeURIComponent(person.email || "").replace(/%40/g, "@")],
+          ["tel:", person.phone, (person.phone || "").replace(/[^\d+]/g, "")],
+        ].forEach(([scheme, label, address]) => {
+          if (!address) return;
+          const link = el("a", "text-link", label);
+          link.href = scheme + address;
+          text.append(link);
+        });
+        row.append(text);
+        if (isAdmin) {
+          row.append(
+            button("btn btn-outline-primary btn-sm", isLeader ? "Remove as Group Leader" : "Make Group Leader", () => setLeader(person, !isLeader))
+          );
+        }
+        return row;
+      })
+    );
+  };
+
+  const setLeader = (person, lead) =>
+    run("members-message", async () => {
+      const table = sb.from("group_leaders");
+      if (lead) check(await table.insert({ group_id: shown.id, user_id: person.id }));
+      else checkChanged(await table.delete().eq("group_id", shown.id).eq("user_id", person.id).select("user_id"));
+      await loadMembers();
+      const name = person.full_name || person.email;
+      return lead ? `${name} can now add meetings and study materials.` : `${name} is no longer a group leader.`;
+    });
+
+  /* ---------- Start ---------- */
+
+  const openGroup = async (group) => {
+    shown = group;
+    canManage = isChurchLeader || check(await sb.rpc("can_manage_group", { target_group_id: group.id })) === true;
+    byId("group-description").textContent = group.description;
+    form.hidden = !canManage;
+    byId("group-files-edit").hidden = !canManage;
+    byId("group-members-note").hidden = !isAdmin;
+    ["meeting-message", "files-message", "members-message"].forEach((id) => say(id, ""));
+    editMeeting(null);
+    await Promise.all([loadMeetings(), loadFiles(), loadMembers()]);
+  };
+
+  const changeGroup = async () => {
+    if (hasChanges() && !window.confirm("You have a meeting that is not saved. Leave it behind?")) {
+      groupSelect.value = shown.id;
+      return;
+    }
+    setBusy(true);
+    try {
+      await openGroup(groups.find((group) => group.id === groupSelect.value));
+    } catch (error) {
+      say("meeting-message", explain(error), true);
+    }
+    setBusy(false);
+  };
+
+  const init = async () => {
+    if (!window.supabase || !config.supabaseUrl) {
+      showStatus("Small groups are not available right now.");
+      return;
+    }
+    sb = window.supabase.createClient(config.supabaseUrl.trim(), config.supabaseAnonKey.trim());
+    const { data } = await sb.auth.getSession();
+    if (!data || !data.session) {
+      showStatus("Please sign in to see your small groups.", true);
+      return;
+    }
+    userId = data.session.user.id;
+    const profile = check(await sb.from("profiles").select("role, status").eq("id", userId).maybeSingle()) || {};
+    if (profile.status !== "approved") {
+      showStatus("Your account is waiting for approval.");
+      return;
+    }
+    isAdmin = profile.role === "admin";
+    isChurchLeader = isAdmin || profile.role === "leader";
+
+    const [all, mine] = await Promise.all([
+      sb.from("groups").select("*").order("name"),
+      sb.from("group_members").select("*").eq("user_id", userId),
+    ]);
+    const myIds = new Set(check(mine).map((row) => row.group_id));
+    groups = check(all).filter((group) => isChurchLeader || myIds.has(group.id));
+    if (!groups.length) {
+      showStatus("You are not in a small group yet. Ask Pastor Paul or a leader to add you.");
+      return;
+    }
+    groupSelect.replaceChildren(
+      ...groups.map((group) => {
+        const option = el("option", "", group.name);
+        option.value = group.id;
+        return option;
+      })
+    );
+    const first = groups.find((group) => myIds.has(group.id)) || groups[0];
+    groupSelect.value = first.id;
+    await openGroup(first);
+    status.hidden = true;
+    page.hidden = false;
+
+    groupSelect.addEventListener("change", changeGroup);
+    form.addEventListener("submit", saveMeeting);
+    byId("meeting-cancel").addEventListener("click", () => editMeeting(null));
+    form.elements.repeat.addEventListener("change", () => {
+      form.elements.count.disabled = form.elements.repeat.value === "0";
+    });
+    byId("group-upload").accept = files.accept;
+    byId("group-upload").addEventListener("change", uploadFiles);
+    byId("group-link-form").addEventListener("submit", addLink);
+    window.addEventListener("beforeunload", (event) => {
+      if (busy || hasChanges()) event.preventDefault();
+    });
+  };
+
+  init().catch((error) => showStatus(`Small groups could not be loaded. ${explain(error)}`));
+})();
