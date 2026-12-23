@@ -379,7 +379,7 @@
   const TEMPLATE = [
     ["Title", "Date", "Start Time", "End Time", "End Date", "Type", "Location", "Address", "Description", "Contact", "Phone", "Email"],
     ["Example: EM Potluck", "1/10/2027", "12:30 PM", "2:00 PM", "", "Potluck", "Fellowship Hall",
-      "5925 W Las Positas Blvd, Suite #200, Pleasanton, CA 94588", "Bring a dish to share.", "", "", ""],
+      "5925 W. Las Positas Blvd., Suite 200, Pleasanton, CA 94588", "Bring a dish to share.", "", "", ""],
   ];
 
   const AI_REQUEST =

@@ -29,7 +29,7 @@
   const ZONE = "America/Los_Angeles";
   const VIEW_KEY = "lw-events-view-v1";
   const DEFAULT_LOCATION = "TVPC EM Chapel";
-  const DEFAULT_ADDRESS = "5925 W Las Positas Blvd, Suite #200, Pleasanton, CA 94588";
+  const DEFAULT_ADDRESS = "5925 W. Las Positas Blvd., Suite 200, Pleasanton, CA 94588";
 
   // Keys must match the CHECK constraint on church_events.category and the
   // app's list in EventsView.swift. Colours are set in styles.css (.ev-<key>).
