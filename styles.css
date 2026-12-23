@@ -5727,3 +5727,97 @@ body.subpage {
     padding: 16px;
   }
 }
+
+/* ---------- Sunday Planner (sunday.html) ---------- */
+
+.sunday-planner-card {
+  margin-bottom: 24px;
+}
+
+.sunday-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sunday-form,
+.sunday-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sunday-form .btn,
+.sunday-link-form .btn {
+  align-self: flex-start;
+}
+
+.sunday-form textarea {
+  resize: vertical;
+}
+
+.sunday-heading-gap {
+  margin-top: 14px;
+}
+
+.sunday-subheading {
+  margin-top: 22px;
+  font-size: 1rem;
+  color: var(--text-heading);
+}
+
+.sunday-files {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.sunday-files li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sunday-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sunday-file-detail {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.sunday-file-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sunday-message:empty {
+  display: none;
+}
+
+.sunday-message.is-error {
+  color: #b91c1c;
+}
+
+@media (max-width: 860px) {
+  .sunday-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .sunday-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
