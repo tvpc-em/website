@@ -3,7 +3,7 @@
 --
 -- Lets approved leaders and pastors replace the home page background photo and
 -- the background photo of each home page box. Both the website (site-images.js)
--- and the iPhone app (/Users/ron/tpvcapp) read and write these.
+-- and the iPhone app (/Users/ron/tvpcapp) read and write these.
 --
 -- HOW TO APPLY: Supabase Dashboard -> SQL Editor -> New query -> paste this
 -- whole file -> Run. It is safe to run more than once.
