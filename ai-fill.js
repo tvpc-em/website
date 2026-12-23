@@ -18,8 +18,9 @@
 
   /* ---------- Reading an answer ---------- */
 
-  // The first complete {...} or [...] in the text, ignoring brackets inside quotes.
-  const findJson = (text) => {
+  // The first complete {...} or [...] in the text that `isUsable`, ignoring brackets inside quotes.
+  // An AI may write something like "[1]" or "[ ]" before its answer, which is also valid JSON.
+  const findJson = (text, isUsable) => {
     for (let start = text.search(/[{[]/); start >= 0; ) {
       let depth = 0;
       let quoted = false;
@@ -36,7 +37,8 @@
             const found = text.slice(start, i + 1);
             for (const attempt of [found, found.replace(/,(\s*[}\]])/g, "$1")]) {
               try {
-                return JSON.parse(attempt);
+                const value = JSON.parse(attempt);
+                if (isUsable(value)) return value;
               } catch {
                 /* try the next one */
               }
@@ -59,11 +61,14 @@
 
   // The entries in an answer, as plain objects. `name` is the list asked for, such as "announcements".
   const readEntries = (text, name) => {
+    const entriesOf = (value) => {
+      const inner = Array.isArray(value) ? value : value[name] ?? value;
+      return objects(Array.isArray(inner) ? inner : [inner]);
+    };
+    const isUsable = (value) => entriesOf(value).some((entry) => Object.keys(entry).length);
     // Some apps turn straight quotes into curly ones when copying.
-    const value = findJson(text) ?? findJson(text.replace(/[“”„]/g, '"'));
-    if (value === null || typeof value !== "object") return [];
-    const inner = Array.isArray(value) ? value : value[name] ?? value;
-    return objects(Array.isArray(inner) ? inner : [inner]);
+    const value = findJson(text, isUsable) ?? findJson(text.replace(/[“”„]/g, '"'), isUsable);
+    return value === null ? [] : entriesOf(value);
   };
 
   const plain = (value, limit) => {

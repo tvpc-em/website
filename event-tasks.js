@@ -204,10 +204,7 @@
 
       // Who it is assigned to. `lead` is always one of them, unless there is nobody.
       const assigned = task
-        ? task.people.map((entry) => ({
-            memberId: people.some((person) => person.id === entry.member_id) ? entry.member_id : null,
-            name: nameIn(entry),
-          }))
+        ? task.people.map((entry) => ({ memberId: entry.member_id, name: nameIn(entry) }))
         : [];
       let lead = assigned[0] || null; // the list is sorted with the lead first
       const peopleBox = el("div", "form-field");
@@ -221,6 +218,10 @@
             ...people.filter((other) => !taken.has(other.id)).map((other) => option(other.id, nameOf(other))),
             option("", "Someone without an account")
           );
+          // Someone whose account is suspended is not in the list, but stays on the task.
+          if (entry.memberId && !people.some((other) => other.id === entry.memberId)) {
+            person.prepend(option(entry.memberId, `${entry.name} (account not active)`));
+          }
           person.value = entry.memberId || "";
           person.addEventListener("change", () => {
             const chosen = people.find((other) => other.id === person.value);

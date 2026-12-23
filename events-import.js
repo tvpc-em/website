@@ -384,7 +384,9 @@
       "5925 W. Las Positas Blvd., Suite 200, Pleasanton, CA 94588", "Bring a dish to share.", "", "", ""],
   ];
 
-  const AI_REQUEST =
+  // Today's date lets the AI work out the year when a flyer leaves it out.
+  const aiRequest = () =>
+    `Today is ${new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" })}. ` +
     "I will give you a photo or a document, or just tell you about some church events. List every event as CSV that I " +
     "can paste, in a code block, with exactly these columns: " +
     "Title, Date, Start Time, End Time, End Date, Type, Location, Address, Description, Contact, Phone, Email. " +
@@ -415,7 +417,7 @@
         <button type="button" class="btn btn-outline-primary btn-sm im-read" id="im-read">Read Pasted Text</button>
         <details class="im-details" id="im-ai">
           <summary>Fill in with my AI: a photo, a flyer, or something I say</summary>
-          <p class="im-help">Copy this request into your own AI, such as ChatGPT, Claude or Gemini, with your photo or document, or use its microphone. Then paste its whole answer in the box above and press Read Pasted Text. What you give your AI goes to the company that runs it.</p>
+          <p class="im-help">Copy this request into your own AI, such as ChatGPT, Claude or Gemini, with your photo or document, or use its microphone. Then paste its whole answer in the box above and press Read Pasted Text. What you give your AI goes to the company that runs it. Please leave out prayer requests and members’ details, except a contact person who agreed to be listed.</p>
           <p class="im-request" id="im-request"></p>
           <button type="button" class="btn btn-outline-primary btn-sm" id="im-copy">Copy Request</button>
         </details>
@@ -561,7 +563,6 @@
 
   const build = () => {
     dialog = tools.createModal(HTML, "im-title");
-    byId("im-request").textContent = AI_REQUEST;
     byId("im-file").addEventListener("change", (event) => {
       const file = event.target.files[0];
       event.target.value = "";
@@ -571,7 +572,7 @@
     byId("im-template").addEventListener("click", downloadTemplate);
     byId("im-copy").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(AI_REQUEST);
+        await navigator.clipboard.writeText(byId("im-request").textContent);
         byId("im-copy").textContent = "Copied";
       } catch {
         byId("im-copy").textContent = "Select the text above to copy it";
@@ -589,6 +590,7 @@
       tools = eventTools;
       if (!dialog) build();
       byId("im-ai").open = Boolean(withAI);
+      byId("im-request").textContent = aiRequest();
       byId("im-text").value = "";
       byId("im-visibility").value = "public";
       byId("im-copy").textContent = "Copy Request";
