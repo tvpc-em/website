@@ -5953,3 +5953,36 @@ body.subpage {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Bulletin board (sunday.html) ---------- */
+
+.sunday-board {
+  margin-top: 24px;
+}
+
+.board-items {
+  margin: 12px 0 0;
+  padding-left: 22px;
+}
+
+.board-items li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.board-items li.stats-empty {
+  list-style: none;
+  margin-left: -22px;
+}
+
+.board-item-text {
+  overflow-wrap: anywhere;
+}
+
+.board-items .praise-row-buttons {
+  margin-top: 8px;
+}
+
+.board-item-text strong {
+  display: block;
+}

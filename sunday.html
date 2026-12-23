@@ -157,29 +157,87 @@
                 <p class="sunday-message" id="sunday-form-message" role="status"></p>
               </form>
 
-              <section class="stats-card" aria-labelledby="sunday-files-heading">
-                <h2 class="stats-heading" id="sunday-files-heading">Sermon files</h2>
-                <ul class="member-files" id="sunday-files"></ul>
-
+              <section class="stats-card" aria-labelledby="sermon-files-heading">
+                <h2 class="stats-heading" id="sermon-files-heading">Sermon files</h2>
+                <ul class="member-files" id="sermon-files-list"></ul>
                 <div class="form-field">
-                  <label for="sunday-upload">Upload files (up to 50 MB each)</label>
-                  <input type="file" id="sunday-upload" multiple />
+                  <label for="sermon-files-upload">Upload files (up to 50 MB each)</label>
+                  <input type="file" id="sermon-files-upload" multiple />
                 </div>
 
-                <form class="sunday-link-form" id="sunday-link-form" novalidate>
+                <form class="sunday-link-form" id="sermon-files-link-form" novalidate>
                   <h3 class="sunday-subheading">Or add a link</h3>
                   <p class="stats-note">Use this for Google Drive and for larger files. Make sure members are allowed to open it.</p>
                   <div class="form-field">
-                    <label for="sunday-link-title">Name</label>
-                    <input type="text" id="sunday-link-title" maxlength="200" />
+                    <label for="sermon-files-link-title">Name</label>
+                    <input type="text" id="sermon-files-link-title" maxlength="200" />
                   </div>
                   <div class="form-field">
-                    <label for="sunday-link-url">Link</label>
-                    <input type="url" id="sunday-link-url" placeholder="https://" maxlength="2000" />
+                    <label for="sermon-files-link-url">Link</label>
+                    <input type="url" id="sermon-files-link-url" placeholder="https://" maxlength="2000" />
                   </div>
                   <button type="submit" class="btn btn-outline-primary btn-sm">Add Link</button>
                 </form>
-                <p class="sunday-message" id="sunday-files-message" role="status"></p>
+                <p class="sunday-message" id="sermon-files-message" role="status"></p>
+              </section>
+            </div>
+
+            <div class="sunday-columns sunday-board">
+              <section class="stats-card" aria-labelledby="board-heading">
+                <h2 class="stats-heading" id="board-heading">Bulletin board</h2>
+                <p class="stats-note">Things to announce during the service, in order. Members see this list in the iPhone app.</p>
+                <ol class="board-items" id="board-items"></ol>
+
+                <form class="sunday-form board-form" id="board-form" novalidate>
+                  <h3 class="sunday-subheading" id="board-form-heading">Add an announcement</h3>
+                  <div class="form-field">
+                    <label for="board-title">Announcement</label>
+                    <input type="text" id="board-title" name="title" maxlength="200" />
+                  </div>
+                  <div class="form-field">
+                    <label for="board-details">Details (optional)</label>
+                    <textarea id="board-details" name="details" rows="4" maxlength="3000"></textarea>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label for="board-link">Link (optional)</label>
+                      <input type="url" id="board-link" name="link" placeholder="https://" maxlength="2000" />
+                    </div>
+                    <div class="form-field">
+                      <label for="board-last">Show until</label>
+                      <select id="board-last" name="last_sunday"></select>
+                    </div>
+                  </div>
+                  <div class="praise-form-buttons">
+                    <button type="submit" class="btn btn-primary btn-sm" id="board-save">Add</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="board-cancel" hidden>Cancel</button>
+                  </div>
+                </form>
+                <p class="sunday-message" id="board-message" role="status"></p>
+              </section>
+
+              <section class="stats-card" aria-labelledby="announcement-files-heading">
+                <h2 class="stats-heading" id="announcement-files-heading">Announcement documents</h2>
+                <ul class="member-files" id="announcement-files-list"></ul>
+                <div class="form-field">
+                  <label for="announcement-files-upload">Upload files (up to 50 MB each)</label>
+                  <input type="file" id="announcement-files-upload" multiple />
+                </div>
+
+                <form class="sunday-link-form" id="announcement-files-link-form" novalidate>
+                  <h3 class="sunday-subheading">Or add a link</h3>
+                  <p class="stats-note">Use this for Google Drive and for larger files. Make sure members are allowed to open it.</p>
+                  <div class="form-field">
+                    <label for="announcement-files-link-title">Name</label>
+                    <input type="text" id="announcement-files-link-title" maxlength="200" />
+                  </div>
+                  <div class="form-field">
+                    <label for="announcement-files-link-url">Link</label>
+                    <input type="url" id="announcement-files-link-url" placeholder="https://" maxlength="2000" />
+                  </div>
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Add Link</button>
+                </form>
+                <p class="sunday-message" id="announcement-files-message" role="status"></p>
               </section>
             </div>
           </div>
