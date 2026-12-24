@@ -6168,3 +6168,24 @@ body.subpage {
   flex: 1 1 200px;
   min-width: 0;
 }
+
+/* Choosing who to add to a group (my-groups.html) */
+.member-choices {
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md, 10px);
+}
+
+.member-choices li {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+  overflow-wrap: anywhere;
+}
+
+.member-choices li:last-child {
+  border-bottom: 0;
+}

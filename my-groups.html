@@ -113,7 +113,35 @@
                 <select id="group-select"></select>
               </div>
               <p class="stats-note" id="group-description"></p>
+              <div class="praise-form-buttons" id="group-tools" hidden>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="group-rename">Edit Group</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="group-delete">Delete Group</button>
+              </div>
+              <p class="sunday-message" id="group-message" role="status"></p>
             </div>
+
+            <section class="stats-card" id="group-children-card" aria-labelledby="group-children-heading" hidden>
+              <h2 class="stats-heading" id="group-children-heading">Groups</h2>
+              <ul class="group-list" id="group-children"></ul>
+              <p id="group-create-row" hidden><button type="button" class="btn btn-outline-primary btn-sm" id="group-create">+ Create Group</button></p>
+            </section>
+
+            <form class="stats-card sunday-form" id="group-form" novalidate hidden>
+              <h2 class="stats-heading" id="group-form-heading">Create a group</h2>
+              <div class="form-field">
+                <label for="group-form-name">Name</label>
+                <input type="text" id="group-form-name" maxlength="100" placeholder="e.g. Dublin Group" />
+              </div>
+              <div class="form-field">
+                <label for="group-form-description">Description (optional)</label>
+                <textarea id="group-form-description" rows="2" maxlength="1000"></textarea>
+              </div>
+              <div class="praise-form-buttons">
+                <button type="submit" class="btn btn-primary btn-sm" id="group-form-save">Create Group</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="group-form-cancel">Cancel</button>
+              </div>
+              <p class="sunday-message" id="group-form-message" role="status"></p>
+            </form>
 
             <section class="stats-card" aria-labelledby="group-meetings-heading">
               <h2 class="stats-heading" id="group-meetings-heading">Upcoming meetings</h2>
@@ -199,8 +227,22 @@
 
             <section class="stats-card" aria-labelledby="group-members-heading">
               <h2 class="stats-heading" id="group-members-heading">Members</h2>
-              <p class="stats-note" id="group-members-note" hidden>To add or remove people, use the Admin Panel in the Members Portal. A group leader can add meetings and study materials.</p>
+              <p class="stats-note" id="group-members-note" hidden>Church leaders and Pastors can add and remove people. A group leader can add meetings and study materials.</p>
               <ul class="group-list" id="group-members"></ul>
+              <p id="member-add-row" hidden><button type="button" class="btn btn-outline-primary btn-sm" id="member-add">+ Add Members</button></p>
+              <form class="sunday-form board-form" id="member-form" novalidate hidden>
+                <h3 class="sunday-subheading">Add members</h3>
+                <div class="form-field">
+                  <label for="member-search">Search</label>
+                  <input type="search" id="member-search" placeholder="Name or email" />
+                </div>
+                <ul class="member-choices" id="member-choices"></ul>
+                <p class="stats-note">Only people with an approved account are listed.</p>
+                <div class="praise-form-buttons">
+                  <button type="submit" class="btn btn-primary btn-sm" id="member-save">Add</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" id="member-cancel">Cancel</button>
+                </div>
+              </form>
               <p class="sunday-message" id="members-message" role="status"></p>
             </section>
           </div>

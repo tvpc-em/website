@@ -2,7 +2,8 @@
    Living Way — My Small Groups (my-groups.html)
    A group's meetings, study materials and members, for the people in it.
    Group leaders, and church leaders and Pastors, can change the meetings and
-   materials; Pastors / Admins also choose group leaders. The iPhone app edits
+   materials; church leaders and Pastors also create groups inside a ministry
+   (supabase/013_groups_in_ministries.sql), add members and choose group leaders. The iPhone app edits
    the same rows (SupabaseService+Groups.swift there). Tables and rules are in
    supabase/011_small_groups.sql; hiding buttons here is only a convenience.
    Times are church time (Pacific), wherever the visitor is.
@@ -29,12 +30,17 @@
   let isAdmin = false;
   let isChurchLeader = false;
   let busy = false;
-  let groups = [];
+  let allGroups = []; // everyone may see their names
+  let groups = []; // the ones this person may open
+  let myIds = new Set();
   let shown = null; // the group on the page
   let canManage = false;
   let meetings = [];
   let editing = null; // the meeting in the form, or null when adding
   let savedForm = "";
+  let renaming = false; // the group form changes the group on the page, rather than creating one
+  let addable = []; // people who are not in the group yet
+  const picked = new Set();
 
   /* ---------- Small helpers ---------- */
 
@@ -75,6 +81,8 @@
     if (error.code === "42501" || /row-level security/i.test(error.message || "")) {
       return "You don't have permission to change this.";
     }
+    if (error.code === "23505") return "There is already a group with that name. Please choose another.";
+    if (/parent_id/.test(error.message || "")) return "supabase/013_groups_in_ministries.sql needs to be run in Supabase first.";
     return error.message || "Something went wrong. Please try again.";
   };
 
@@ -393,6 +401,70 @@
 
   /* ---------- Members ---------- */
 
+  const nameOf = (person) => person.full_name || person.email;
+
+  const updateMemberSave = () => {
+    byId("member-save").textContent = picked.size > 1 ? `Add ${picked.size} Members` : "Add Member";
+    byId("member-save").disabled = !picked.size;
+  };
+
+  const renderChoices = () => {
+    const words = byId("member-search").value.trim().toLowerCase();
+    const matches = addable.filter((person) => `${nameOf(person)} ${person.email}`.toLowerCase().includes(words));
+    byId("member-choices").replaceChildren(
+      ...(matches.length
+        ? matches.map((person) => {
+            const row = el("li");
+            const label = el("label", "checkbox-label");
+            const box = el("input");
+            box.type = "checkbox";
+            box.checked = picked.has(person.id);
+            box.addEventListener("change", () => {
+              if (box.checked) picked.add(person.id);
+              else picked.delete(person.id);
+              updateMemberSave();
+            });
+            label.append(box, el("span", "", person.full_name ? `${person.full_name} (${person.email})` : person.email));
+            row.append(label);
+            return row;
+          })
+        : [el("li", "stats-empty", addable.length ? "No one matches." : "Everyone with an account is already in this group.")])
+    );
+    updateMemberSave();
+  };
+
+  const showMemberForm = (visible) => {
+    picked.clear();
+    byId("member-search").value = "";
+    byId("member-form").hidden = !visible;
+    byId("member-add-row").hidden = visible || !isChurchLeader;
+    renderChoices();
+    if (visible) byId("member-search").focus();
+  };
+
+  const addMembers = (event) => {
+    event.preventDefault();
+    const ids = addable.map((person) => person.id).filter((id) => picked.has(id));
+    if (!ids.length) return;
+    run("members-message", async () => {
+      check(await sb.from("group_members").insert(ids.map((id) => ({ group_id: shown.id, user_id: id }))));
+      showMemberForm(false);
+      await loadMembers();
+      return ids.length === 1 ? "Member added." : `${ids.length} members added.`;
+    });
+  };
+
+  const removeMember = (person, isLeader) => {
+    if (busy || !window.confirm(`Remove ${nameOf(person)} from ${shown.name}?`)) return;
+    run("members-message", async () => {
+      // First, so that adding them back later does not make them a leader again unnoticed.
+      if (isLeader) check(await sb.from("group_leaders").delete().eq("group_id", shown.id).eq("user_id", person.id).select("user_id"));
+      checkChanged(await sb.from("group_members").delete().eq("group_id", shown.id).eq("user_id", person.id).select("user_id"));
+      await loadMembers();
+      return `${nameOf(person)} was removed from the group.`;
+    });
+  };
+
   const loadMembers = async () => {
     const [memberships, leaders, profiles] = await Promise.all([
       sb.from("group_members").select("*").eq("group_id", shown.id),
@@ -404,6 +476,10 @@
     const people = check(profiles)
       .filter((profile) => inGroup.has(profile.id))
       .sort((a, b) => leaderIds.has(b.id) - leaderIds.has(a.id) || (a.full_name || a.email).localeCompare(b.full_name || b.email));
+    addable = profiles.data
+      .filter((profile) => !inGroup.has(profile.id))
+      .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    renderChoices();
     const list = byId("group-members");
     if (!people.length) {
       list.replaceChildren(el("li", "stats-empty", "No members yet."));
@@ -426,10 +502,13 @@
           text.append(link);
         });
         row.append(text);
-        if (isAdmin) {
-          row.append(
-            button("btn btn-outline-primary btn-sm", isLeader ? "Remove as Group Leader" : "Make Group Leader", () => setLeader(person, !isLeader))
+        if (isChurchLeader) {
+          const buttons = el("div", "praise-form-buttons");
+          buttons.append(
+            button("btn btn-outline-primary btn-sm", isLeader ? "Remove as Group Leader" : "Make Group Leader", () => setLeader(person, !isLeader)),
+            button("btn btn-danger-outline btn-sm", "Remove", () => removeMember(person, isLeader))
           );
+          row.append(buttons);
         }
         return row;
       })
@@ -446,6 +525,115 @@
       return lead ? `${name} can now add meetings and study materials.` : `${name} is no longer a group leader.`;
     });
 
+  /* ---------- Groups inside a ministry ---------- */
+
+  const parentOf = (group) => allGroups.find((other) => other.id === group.parent_id);
+  // "Small Groups › Dublin"
+  const labelOf = (group) => (parentOf(group) ? `${parentOf(group).name} › ${group.name}` : group.name);
+
+  const loadGroups = async () => {
+    const [all, mine] = await Promise.all([
+      sb.from("groups").select("*").order("name"),
+      sb.from("group_members").select("*").eq("user_id", userId),
+    ]);
+    allGroups = check(all);
+    allGroups.sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+    myIds = new Set(check(mine).map((row) => row.group_id));
+    groups = allGroups.filter((group) => isChurchLeader || myIds.has(group.id));
+    groupSelect.replaceChildren(
+      ...groups.map((group) => {
+        const option = el("option", "", labelOf(group));
+        option.value = group.id;
+        return option;
+      })
+    );
+  };
+
+  const showGroupForm = (visible, rename = false) => {
+    renaming = rename;
+    byId("group-form").hidden = !visible;
+    byId("group-form-name").value = rename ? shown.name : "";
+    byId("group-form-description").value = rename ? shown.description : "";
+    byId("group-form-heading").textContent = rename ? "Edit this group" : `Create a group in ${shown.name}`;
+    byId("group-form-save").textContent = rename ? "Save" : "Create Group";
+    say("group-form-message", "");
+    if (visible) byId("group-form-name").focus();
+  };
+
+  const renderChildren = () => {
+    const isMinistry = !shown.parent_id;
+    const children = allGroups.filter((group) => group.parent_id === shown.id);
+    byId("group-tools").hidden = !isChurchLeader || isMinistry;
+    byId("group-children-card").hidden = !isMinistry || (!children.length && !isChurchLeader);
+    byId("group-create-row").hidden = !isChurchLeader;
+    byId("group-children-heading").textContent = `Groups in ${shown.name}`;
+    byId("group-children").replaceChildren(
+      ...(children.length
+        ? children.map((group) => {
+            const row = el("li");
+            const text = el("div");
+            text.append(el("strong", "", group.name));
+            if (group.description) text.append(el("div", "member-file-detail", group.description));
+            row.append(text);
+            if (groups.includes(group)) {
+              row.append(
+                button("btn btn-outline-primary btn-sm", "Open", () => {
+                  groupSelect.value = group.id;
+                  changeGroup();
+                })
+              );
+            }
+            return row;
+          })
+        : [el("li", "stats-empty", "No groups yet.")])
+    );
+  };
+
+  // Reads the groups again and opens one of them.
+  const reopen = async (id) => {
+    await loadGroups();
+    const group = groups.find((other) => other.id === id) || groups[0];
+    groupSelect.value = group.id;
+    await openGroup(group);
+  };
+
+  const saveGroup = (event) => {
+    event.preventDefault();
+    if (hasChanges() && !window.confirm("You have a meeting that is not saved. Leave it behind?")) return;
+    const name = byId("group-form-name").value.trim();
+    const description = byId("group-form-description").value.trim();
+    run("group-form-message", async () => {
+      if (!name) throw new Error("Please type the group's name.");
+      let id = shown.id;
+      if (renaming) {
+        checkChanged(await sb.from("groups").update({ name, description }).eq("id", id).select("id"));
+      } else {
+        const parent = shown.id;
+        id = crypto.randomUUID();
+        check(await sb.from("groups").insert({ id, name, description, parent_id: parent }));
+      }
+      const message = renaming ? "Saved." : `${name} was created. Add its members below.`;
+      await reopen(id);
+      say("group-message", message);
+      return "";
+    });
+  };
+
+  const deleteGroup = () => {
+    const group = shown;
+    if (busy || !window.confirm(
+      `Delete ${group.name}? Its member list, meetings and study materials are deleted too. The people keep their accounts. This cannot be undone.`
+    )) return;
+    run("group-message", async () => {
+      const stored = check(await sb.from("group_files").select("*").eq("group_id", group.id));
+      // Files first: once the group is gone, storage no longer knows who may delete them.
+      await files.discard(sb, ...stored.map((file) => file.storage_path));
+      checkChanged(await sb.from("groups").delete().eq("id", group.id).select("id"));
+      await reopen(group.parent_id);
+      return `${group.name} was deleted.`;
+    });
+  };
+
   /* ---------- Start ---------- */
 
   const openGroup = async (group) => {
@@ -455,8 +643,11 @@
     form.hidden = !canManage;
     byId("meeting-ai-row").hidden = !canManage;
     byId("group-files-edit").hidden = !canManage;
-    byId("group-members-note").hidden = !isAdmin;
-    ["meeting-message", "files-message", "members-message"].forEach((id) => say(id, ""));
+    byId("group-members-note").hidden = !isChurchLeader;
+    renderChildren();
+    showGroupForm(false);
+    showMemberForm(false);
+    ["group-message", "meeting-message", "files-message", "members-message"].forEach((id) => say(id, ""));
     editMeeting(null);
     await Promise.all([loadMeetings(), loadFiles(), loadMembers()]);
   };
@@ -495,23 +686,11 @@
     isAdmin = profile.role === "admin";
     isChurchLeader = isAdmin || profile.role === "leader";
 
-    const [all, mine] = await Promise.all([
-      sb.from("groups").select("*").order("name"),
-      sb.from("group_members").select("*").eq("user_id", userId),
-    ]);
-    const myIds = new Set(check(mine).map((row) => row.group_id));
-    groups = check(all).filter((group) => isChurchLeader || myIds.has(group.id));
+    await loadGroups();
     if (!groups.length) {
       showStatus("You are not in a small group yet. Ask Pastor Paul or a leader to add you.");
       return;
     }
-    groupSelect.replaceChildren(
-      ...groups.map((group) => {
-        const option = el("option", "", group.name);
-        option.value = group.id;
-        return option;
-      })
-    );
     const first = groups.find((group) => myIds.has(group.id)) || groups[0];
     groupSelect.value = first.id;
     await openGroup(first);
@@ -519,6 +698,15 @@
     page.hidden = false;
 
     groupSelect.addEventListener("change", changeGroup);
+    byId("group-create").addEventListener("click", () => showGroupForm(true));
+    byId("group-rename").addEventListener("click", () => showGroupForm(true, true));
+    byId("group-delete").addEventListener("click", deleteGroup);
+    byId("group-form").addEventListener("submit", saveGroup);
+    byId("group-form-cancel").addEventListener("click", () => showGroupForm(false));
+    byId("member-add").addEventListener("click", () => showMemberForm(true));
+    byId("member-search").addEventListener("input", renderChoices);
+    byId("member-form").addEventListener("submit", addMembers);
+    byId("member-cancel").addEventListener("click", () => showMemberForm(false));
     form.addEventListener("submit", saveMeeting);
     byId("meeting-ai").addEventListener("click", fillMeetings);
     byId("meeting-cancel").addEventListener("click", () => editMeeting(null));

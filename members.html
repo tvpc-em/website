@@ -370,9 +370,9 @@
                 <section class="admin-card">
                   <div class="admin-card-header">
                     <h3 class="admin-card-title">Small Groups &amp; Ministry Teams</h3>
-                    <p class="admin-card-sub">Create groups so members can access group-specific docs, schedules, and plans.</p>
+                    <p class="admin-card-sub">Create groups so members can access group-specific docs, schedules, and plans. To add many people at once, open the group on the My Small Groups page.</p>
                   </div>
-                  <form id="create-group-form" class="admin-inline-form" style="grid-template-columns: 1fr 1.6fr auto;">
+                  <form id="create-group-form" class="admin-inline-form" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
                     <div class="form-field">
                       <label for="group-name">Group Name</label>
                       <input type="text" id="group-name" placeholder="e.g. Pleasanton Small Group" required />
@@ -380,6 +380,10 @@
                     <div class="form-field">
                       <label for="group-desc">Description</label>
                       <input type="text" id="group-desc" placeholder="Short description of this group" />
+                    </div>
+                    <div class="form-field">
+                      <label for="group-parent">Inside</label>
+                      <select id="group-parent"></select>
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">Create Group</button>
                   </form>

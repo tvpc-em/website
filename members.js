@@ -410,7 +410,9 @@
         .order("created_at", { ascending: false }),
     ]);
 
-    state.groups = groupsRes.data || [];
+    state.groups = (groupsRes.data || []).sort((a, b) =>
+      groupLabel(a, groupsRes.data).localeCompare(groupLabel(b, groupsRes.data))
+    );
     state.myGroupIds = new Set((myGroupsRes.data || []).map((row) => row.group_id));
     state.resources = resourcesRes.data || [];
 
@@ -586,6 +588,12 @@
     );
   };
 
+  // "Small Groups › Dublin" for a group inside a ministry (migration 013).
+  const groupLabel = (group, all = state.groups) => {
+    const parent = group.parent_id && all.find((other) => other.id === group.parent_id);
+    return parent ? `${parent.name} › ${group.name}` : group.name;
+  };
+
   const renderSmallGroups = () => {
     const visibleGroups = isAdmin()
       ? state.groups
@@ -611,7 +619,7 @@
           <section class="group-block">
             <div class="group-block-header">
               <div>
-                <h3 class="group-block-title">${escapeHtml(group.name)}</h3>
+                <h3 class="group-block-title">${escapeHtml(groupLabel(group))}</h3>
                 ${group.description ? `<p class="group-block-desc">${escapeHtml(group.description)}</p>` : ""}
               </div>
               ${
@@ -779,6 +787,10 @@
     }
 
     // 4. Manage Small Groups
+    document.getElementById("group-parent").innerHTML = `<option value="">Nothing (a new ministry)</option>${state.groups
+      .filter((g) => !g.parent_id)
+      .map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`)
+      .join("")}`;
     if (!state.groups.length) {
       adminGroupsList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.925rem;">No Small Groups created yet.</p>`;
     } else {
@@ -799,7 +811,7 @@
                   const count = state.allGroupMembers.filter((gm) => gm.group_id === g.id).length;
                   return `
                   <tr>
-                    <td><strong>${escapeHtml(g.name)}</strong></td>
+                    <td><strong>${escapeHtml(groupLabel(g))}</strong></td>
                     <td>${escapeHtml(g.description || "—")}</td>
                     <td>${count}</td>
                     <td style="text-align: right;">
@@ -826,7 +838,7 @@
 
     resGroupSelect.innerHTML = availableGroups.length
       ? availableGroups
-          .map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`)
+          .map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(groupLabel(g))}</option>`)
           .join("")
       : `<option value="">No groups available</option>`;
   };
@@ -952,7 +964,7 @@
           (g) => `
           <label class="checkbox-label">
             <input type="checkbox" name="group_ids" value="${escapeHtml(g.id)}" ${currentIds.has(g.id) ? "checked" : ""} />
-            <span><strong>${escapeHtml(g.name)}</strong></span>
+            <span><strong>${escapeHtml(groupLabel(g))}</strong></span>
           </label>
         `
         )
@@ -973,19 +985,28 @@
         assignGroupsCheckboxes.querySelectorAll('input[name="group_ids"]:checked')
       ).map((input) => input.value);
 
-      const { error: delErr } = await state.sb
-        .from("group_members")
-        .delete()
-        .eq("user_id", userId);
+      // Only what was changed here, so groups assigned elsewhere since this page loaded are kept.
+      const before = state.allGroupMembers.filter((gm) => gm.user_id === userId).map((gm) => gm.group_id);
+      const removed = before.filter((gid) => !checked.includes(gid));
+      const added = checked.filter((gid) => !before.includes(gid));
 
-      if (delErr) {
-        showToast("error", delErr.message);
-        return;
+      if (removed.length) {
+        const { error: delErr } = await state.sb
+          .from("group_members")
+          .delete()
+          .eq("user_id", userId)
+          .in("group_id", removed);
+        if (delErr) {
+          showToast("error", delErr.message);
+          return;
+        }
       }
 
-      if (checked.length) {
-        const rows = checked.map((gid) => ({ group_id: gid, user_id: userId }));
-        const { error: insErr } = await state.sb.from("group_members").insert(rows);
+      if (added.length) {
+        const rows = added.map((gid) => ({ group_id: gid, user_id: userId }));
+        const { error: insErr } = await state.sb
+          .from("group_members")
+          .upsert(rows, { onConflict: "group_id,user_id", ignoreDuplicates: true });
         if (insErr) {
           showToast("error", insErr.message);
           return;
@@ -1033,7 +1054,10 @@
       const description = document.getElementById("group-desc").value.trim();
       if (!name) return;
 
-      const { error } = await state.sb.from("groups").insert({ name, description });
+      const parentId = document.getElementById("group-parent").value;
+      const { error } = await state.sb
+        .from("groups")
+        .insert({ name, description, ...(parentId ? { parent_id: parentId } : {}) });
       if (error) {
         showToast("error", error.message);
       } else {
