@@ -1,0 +1,7 @@
+{
+  // Only here while the website is offline. See offline/worker.js for how to bring it back.
+  "name": "website",
+  "main": "offline/worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "./offline", "run_worker_first": true }
+}
