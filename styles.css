@@ -5868,6 +5868,12 @@ body.subpage {
   grid-row: 2;
 }
 
+/* Who sings a song, on a line of its own under the title, key and buttons. */
+.praise-row .praise-singer {
+  order: 1;
+  grid-column: 1 / -1;
+}
+
 .praise-row-buttons {
   display: flex;
   gap: 4px;

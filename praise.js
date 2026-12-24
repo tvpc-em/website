@@ -38,7 +38,7 @@
   // The Sunday being shown, as edited so far.
   let shownDate = "";
   let people = []; // { memberId, name, part }
-  let songs = []; // { songId, title, key }
+  let songs = []; // { songId, title, key, singerId, singer }
   let savedSunday = "";
 
   /* ---------- Small helpers ---------- */
@@ -183,7 +183,7 @@
       .map((row) => ({ memberId: row.member_id, name: row.member_name, part: row.part }));
     songs = data.set
       .filter((row) => row.service_date === day)
-      .map((row) => ({ songId: row.song_id, title: row.song_title, key: row.song_key }));
+      .map((row) => ({ songId: row.song_id, title: row.song_title, key: row.song_key, singerId: row.singer_id || null, singer: row.singer_name || "" }));
     savedSunday = sundayText();
     renderSunday();
   };
@@ -255,7 +255,28 @@
       Object.assign(song, { songId: entry.id, title: entry.title, key: entry.song_key });
       renderSunday();
     });
-    row.append(select, textInput("Key", song.key, 20, (value) => (song.key = value)), rowButtons(songs, index, song.title));
+    const singer = el("select");
+    singer.className = "praise-singer";
+    singer.setAttribute("aria-label", `Who sings ${song.title}`);
+    singer.append(
+      option("", "Sung by: not chosen"),
+      ...data.members
+        .filter((member) => member.is_active || member.id === song.singerId)
+        .map((member) => option(member.id, `Sung by ${member.full_name}`))
+    );
+    // Someone since removed from the team list keeps their name on the Sundays they sang.
+    if (!song.singerId && song.singer) singer.append(option("former", `Sung by ${song.singer}`));
+    singer.value = song.singerId || (song.singer ? "former" : "");
+    singer.addEventListener("change", () => {
+      if (singer.value === "former") return;
+      const member = data.members.find((entry) => entry.id === singer.value);
+      song.singerId = member ? member.id : null;
+      song.singer = member ? member.full_name : "";
+      renderSunday();
+    });
+    row.append(
+      select, textInput("Key", song.key, 20, (value) => (song.key = value)), singer, rowButtons(songs, index, song.title)
+    );
     return row;
   };
 
@@ -271,7 +292,7 @@
       );
     };
     fill(peopleList, people, personRow, (p) => (p.part ? `${p.name} – ${p.part}` : p.name), "TBD");
-    fill(setList, songs, songRow, (s) => (s.key ? `${s.title} (${s.key})` : s.title), "TBD");
+    fill(setList, songs, songRow, (s) => `${s.key ? `${s.title} (${s.key})` : s.title}${s.singer ? ` – ${s.singer}` : ""}`, "TBD");
   };
 
   const addPerson = () => {
@@ -290,7 +311,7 @@
     }
     const used = new Set(songs.map((song) => song.songId));
     const next = data.songs.find((song) => !used.has(song.id)) || data.songs[0];
-    songs.push({ songId: next.id, title: next.title, key: next.song_key });
+    songs.push({ songId: next.id, title: next.title, key: next.song_key, singerId: null, singer: "" });
     renderSunday();
   };
 
@@ -301,7 +322,7 @@
         await sb.rpc("save_praise_sunday", {
           p_date: shownDate,
           p_people: people.map((p) => ({ member_id: p.memberId, member_name: p.name, part: p.part })),
-          p_songs: songs.map((s) => ({ song_id: s.songId, song_title: s.title, song_key: s.key })),
+          p_songs: songs.map((s) => ({ song_id: s.songId, song_title: s.title, song_key: s.key, singer_id: s.singerId, singer_name: s.singer })),
         })
       );
       savedSunday = sundayText();
@@ -610,6 +631,8 @@
             songId: match ? match.id : null,
             title: match ? match.title : title,
             key: ai.oneLine(given.key, 20) || (match ? match.song_key : ""),
+            singerId: null,
+            singer: "",
           };
           rows.push({
             title: `Song: ${song.title}`,
@@ -739,6 +762,7 @@
       else check(await sb.from("praise_members").insert(values));
       await loadMembers();
       if (member) people.filter((row) => row.memberId === member.id).forEach((row) => (row.name = values.full_name));
+      if (member) songs.filter((row) => row.singerId === member.id).forEach((row) => (row.singer = values.full_name));
       if (!member) resetNew("member");
       renderMembers();
       renderSunday();
@@ -750,6 +774,7 @@
     await run("members", "Deleting…", async () => {
       checkChanged(await sb.from("praise_members").delete().eq("id", member.id).select("id"));
       people.filter((row) => row.memberId === member.id).forEach((row) => (row.memberId = null));
+      songs.filter((row) => row.singerId === member.id).forEach((row) => (row.singerId = null));
       await loadMembers();
       renderMembers();
       renderSunday();
@@ -794,13 +819,13 @@
 
   const init = async () => {
     if (!window.supabase || !config.supabaseUrl) {
-      showStatus("The Praise Team page is not available right now.");
+      showStatus("The Worship page is not available right now.");
       return;
     }
     sb = window.supabase.createClient(config.supabaseUrl.trim(), config.supabaseAnonKey.trim());
     const { data: session } = await sb.auth.getSession();
     if (!session || !session.session) {
-      showStatus("Please sign in to open the Praise Team page.", true);
+      showStatus("Please sign in to open the Worship page.", true);
       return;
     }
     const [team, editor, profile] = await Promise.all([
@@ -861,5 +886,5 @@
     });
   };
 
-  init().catch((error) => showStatus(`The Praise Team page could not be loaded. ${explain(error)}`));
+  init().catch((error) => showStatus(`The Worship page could not be loaded. ${explain(error)}`));
 })();
