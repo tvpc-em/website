@@ -1173,9 +1173,18 @@
     const delGroupBtn = event.target.closest("[data-delete-group]");
     if (delGroupBtn) {
       const groupId = delGroupBtn.getAttribute("data-delete-group");
-      if (!window.confirm("Delete this Small Group and its group-only resources?")) return;
+      const name = state.groups.find((g) => g.id === groupId)?.name || "this group";
+      const holdsGroups = `${name} still has groups inside it. Delete those groups first.`;
+      if (state.groups.some((g) => g.parent_id === groupId)) {
+        showToast("error", holdsGroups);
+        return;
+      }
+      if (!window.confirm(
+        `Delete ${name}? Its member list, meetings, study materials and resources are deleted too. The people keep their accounts. This cannot be undone.`
+      )) return;
       const { error } = await state.sb.from("groups").delete().eq("id", groupId);
-      if (error) showToast("error", error.message);
+      // 23503: a group was added inside it since this page loaded.
+      if (error) showToast("error", error.code === "23503" ? holdsGroups : error.message);
       else {
         showToast("success", "Small Group deleted.");
         await loadPortalData();

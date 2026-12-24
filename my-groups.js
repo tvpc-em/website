@@ -447,7 +447,12 @@
     const ids = addable.map((person) => person.id).filter((id) => picked.has(id));
     if (!ids.length) return;
     run("members-message", async () => {
-      check(await sb.from("group_members").insert(ids.map((id) => ({ group_id: shown.id, user_id: id }))));
+      // Someone added elsewhere since this page loaded is simply left as they are.
+      check(
+        await sb
+          .from("group_members")
+          .upsert(ids.map((id) => ({ group_id: shown.id, user_id: id })), { onConflict: "group_id,user_id", ignoreDuplicates: true })
+      );
       showMemberForm(false);
       await loadMembers();
       return ids.length === 1 ? "Member added." : `${ids.length} members added.`;
@@ -622,7 +627,7 @@
   const deleteGroup = () => {
     const group = shown;
     if (busy || !window.confirm(
-      `Delete ${group.name}? Its member list, meetings and study materials are deleted too. The people keep their accounts. This cannot be undone.`
+      `Delete ${group.name}? Its member list, meetings, study materials and Members Portal resources are deleted too. The people keep their accounts. This cannot be undone.`
     )) return;
     run("group-message", async () => {
       const stored = check(await sb.from("group_files").select("*").eq("group_id", group.id));

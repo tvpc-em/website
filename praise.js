@@ -686,7 +686,12 @@
     data.profiles
       .filter((profile) => !taken.has(profile.id))
       .forEach((profile) => select.appendChild(option(profile.id, `${profile.full_name || profile.email} (${profile.email})`)));
-    select.value = (member && member.profile_id) || "";
+    const linked = member && member.profile_id;
+    // A suspended account is not in the list, but stays linked unless someone changes it.
+    if (linked && !data.profiles.some((profile) => profile.id === linked)) {
+      select.appendChild(option(linked, `${member.full_name} (account not active)`));
+    }
+    select.value = linked || "";
     const label = el("label", "", "App account (lets them open team pages and get reminders)");
     label.htmlFor = select.id;
     accounts.append(label, select);
